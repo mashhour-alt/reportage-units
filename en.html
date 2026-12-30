@@ -677,6 +677,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 @media(max-width:760px){body{grid-template:auto 46% 1fr/1fr;grid-template-areas:"h""m""p"}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.spot{display:block;width:100%;height:auto;margin:14px 0;background:#fff;border:1px solid var(--line)}
 </style></head><body>
 
 <style>
@@ -944,7 +945,7 @@ const live=a=>({id:a[0],beds:a[1],type:a[2],sub:a[3],view:a[4],pos:a[5],floor:a[
 function read(d,k){const m=mapOf(k),kd=kindOf(k),out={},b=d[kd];if(!b)return out;for(const t in b.sheets)if(m?m[3].test(t):t===split(k)[1])for(const a of b.sheets[t].u){const u=live(a);u.sheet=t;u.note=b.sheets[t].p[a[12]]||'';u.cost=u.price||Math.min(...u.nets.map(n=>n[1]),Infinity);if(u.cost===Infinity)u.cost=0;u.of=Policy.offers(kd,u);out[u.id]=u}return out}
 const FID=(f,n)=>n.replace('*',f),FL={0:'Ground',P:'Podium'},fname=(f,p)=>f==='0'&&p==='fujairah:TOWER A'?'Mezzanine':FL[f]||'Floor '+f;let where={};
 // what is drawn now: the master plan, or one floor of a tower
-const geo=()=>{if(plans[p])return plans[p];const P=fps[p];if(!P||fl===null)return null;const vi=new Map(P.floors).get(fl),v=P.views[vi],k=pack(P.pack);return{w:v.w,h:v.h,src:k&&k[vi],floor:1,units:Object.entries(v.u).map(([n,q])=>{const X=q.map(c=>c[0]),Y=q.map(c=>c[1]);return[FID(fl,n),(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,q,n.replace(/.*\*|.*-/,'').replace(/^1(\d\d)$/,'$1')]})}};
+const geo=()=>geoOf(p,fl),geoOf=(p,fl)=>{if(plans[p])return plans[p];const P=fps[p];if(!P||fl===null)return null;const vi=new Map(P.floors).get(fl),v=P.views[vi],k=pack(P.pack);return{w:v.w,h:v.h,src:k&&k[vi],floor:1,units:Object.entries(v.u).map(([n,q])=>{const X=q.map(c=>c[0]),Y=q.map(c=>c[1]);return[FID(fl,n),(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,q,n.replace(/.*\*|.*-/,'').replace(/^1(\d\d)$/,'$1')]})}};
 const floorOf=id=>where[id]??null;
 const area=q=>Math.abs(q.reduce((t,[x,y],i)=>{const[a,b]=q[(i+1)%q.length];return t+x*b-a*y},0)/2);
 const inside=(x,y,q)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[j],[c,d]=q[i];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
@@ -1076,12 +1077,18 @@ function pick(id,fly=true){
   if(m&&map){const ll=[-m[2],m[1]];if(pin)pin.remove();const c=corners(m,g);pin=L.featureGroup([L.polygon(c,{color:'#000',weight:9,fill:false,interactive:false}),L.polygon(c,{color:'#ffe500',weight:5,fill:false,interactive:false})]).addTo(map);L.tooltip({permanent:true,direction:'top',offset:[0,-22],className:'u'}).setLatLng(ll).setContent(id).addTo(pin);if(fly&&!g.floor)map.setView(ll,Math.max(map.getZoom(),-.5),{animate:false})}
   if(!g){mark();if(fly){const b=$('floors').querySelector('.on');b&&b.scrollIntoView({block:'center'})}}
 }
+// a management unit's place on its own project's plan
+function alt(u){
+  if(kindOf(p)!=='mgmt')return null;const[g,i]=u.id.includes(' | ')?u.id.split(' | '):['',u.id],ok=(k,f)=>({p:k,u:{...u,id:i,g:g||u.sheet},now:()=>k,geo:()=>geoOf(k,f),packOf:()=>fps[k].pack});
+  for(const k in MG)if(MG[k].test(u.sheet+'|'+g)){if(plans[k]){if(plans[k].units.some(x=>x[0]===i))return ok(k,null)}else if(fps[k])for(const[f,v]of fps[k].floors)for(const n in fps[k].views[v].u)if(FID(f,n)===i)return ok(k,f)}
+  return null}
 // PDF offers for one unit
 async function offers2(u){
   const b=$('of2'),at=sel,kd=u.mg?'mgmt':kindOf(p),bad='<p class="warn">The offer could not be prepared. Check your connection and try again.</p>';b.hidden=true;
-  try{if(!window.Offer)await lib('offer.js?v=5921a50e')}catch{return}if(sel!==at||!b.isConnected)return;
+  try{if(!window.Offer)await lib('offer.js?v=65dbed9d')}catch{return}if(sel!==at||!b.isConnected)return;
+  const ctx={u,sk:kd,lang:document.documentElement.lang==='en'?'en':'ar',p,now:()=>p,geo,corners,pack,packOf:()=>fps[p].pack,alt};const g0=geo();if(!g0||!g0.units.some(x=>x[0]===u.id))Offer.plan(ctx).then(m=>{if(!m||sel!==at||!b.isConnected)return;const c=m.near||m.all;c.className='spot';c.setAttribute('role','img');c.setAttribute('aria-label','Unit position on the plan');$('ofr').after(c)}).catch(()=>{});
   const c=Offer.can(u,kd);b.hidden=!c.sales&&!c.cash;b.innerHTML=(c.sales?'<button data-o="sales">Sales Offer</button>':'')+(c.cash?'<button data-o="cash">Cash Offer</button>':'');
-  for(const e of b.children)e.onclick=()=>{for(const z of b.children)z.setAttribute('aria-pressed',z===e);try{Offer.open({u,kind:e.dataset.o,sk:kd,lang:document.documentElement.lang==='en'?'en':'ar',p,now:()=>p,geo,corners,pack,packOf:()=>fps[p].pack},$('ofr'))}catch(x){window.offerErr=String(x&&x.stack||x);$('ofr').innerHTML=bad}};
+  for(const e of b.children)e.onclick=()=>{for(const z of b.children)z.setAttribute('aria-pressed',z===e);try{Offer.open({...ctx,kind:e.dataset.o},$('ofr'))}catch(x){window.offerErr=String(x&&x.stack||x);$('ofr').innerHTML=bad}};
 }
 function close(){sel=null;$('card').hidden=true;$('find').hidden=false;if(pin){pin.remove();pin=null}if(!geo())mark()}
 const first=()=>{const P=fps[p];fl=null;if(P){const c={};for(const a of(((data[split(p)[0]]||{}).sheets||{})[split(p)[1]]||{u:[]}).u){for(const[f,v]of P.floors)for(const n in P.views[v].u)if(FID(f,n)===a[0])c[f]=1}fl=(P.floors.find(([f])=>c[f])||P.floors[0])[0]}};
