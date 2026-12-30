@@ -917,7 +917,7 @@ const KIND={dubai:'دبي',verdana:'فيردانا، دبي',abudhabi:'أبوظ�
 const MAPS=[['taormina','Taormina Village','dubai',/^taormina/i],['hills','Reportage Hills','dubai',/hills/i],['advillage','Reportage Village Abu Dhabi (Khalifa City)','abudhabi',/khalifa/i],['vz','Verdana 26, 4Z Townhouses','verdana',/4z th/i],['vuvv','Verdana 21 and 22, 3U 3V Townhouses','verdana',/3u th|3v th/i],['vw','Verdana 23, 6W Townhouses','verdana',/6w th/i],['vy','Verdana 25, 6Y Townhouses','verdana',/6y th/i]];
 const TITLE={'VERSO- MEYDAN 1':'Verso','EPOQUE - MEYDAN 2':'Epoque','ALBA PROJECT':'Alba','MARLIN 3 - ICON':'Marlin Icon','SILA-MASDAR':'Sila','SENSI-SAADIYAT':'Sensi','BAIA-RAHA':'BAIA Raha','THE DISTRICT':'The District','REPORTAGE TOWER':'Reportage Tower','MARLIN 2':'Marlin 2','SELINA':'Selina Bay','PERLA 1 & 2':'Perla 1 and 2','TOWER A':'Oceana Tower A','TOWER B':'Oceana Tower B','TOWNHOUSE-Oceana':'Oceana Townhouses'};
 // units kept in the management workbook that sit inside these projects
-const MG={taormina:/TAORMINA 2/,'abudhabi:THE DISTRICT':/DISTRICT/,'abudhabi:BAIA-RAHA':/BAIA/,'fujairah:TOWER B':/OCEANA/};for(const t of['C1','C2','C3','E1','E2'])MG['wadi:'+t]=/THE WADI/;for(const t of'ABCD')MG['brabus:Tower '+t]=/BRABUS/;
+const MG={taormina:/TAORMINA 2/,'abudhabi:THE DISTRICT':/DISTRICT/,'abudhabi:BAIA-RAHA':/BAIA/,'fujairah:TOWER B':/OCEANA/,'fujairah:TOWER A':/FUJAIRAH TOWER A/,'abudhabi:SENSI-SAADIYAT':/SENSI/};for(const t of['C1','C2','C3','E1','E2'])MG['wadi:'+t]=/THE WADI/;for(const t of'ABCD')MG['brabus:Tower '+t]=/BRABUS/;
 let plans,fps={},fl=null,data,prev=null,db=null,p='taormina',units={},order=[],sel=null,map,shapes={},tiles={},pin,shown=new Set();
 const mapOf=k=>MAPS.find(m=>m[0]===k),split=k=>[k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1)];
 const title=(k,t)=>k==='wadi'?'The Wadi '+t.replace(/tower /i,''):k==='brabus'?'Brabus '+t:k==='verdana'?t.replace(/^Verdana (\w+) (Res\.|TH) - (\w+).*/i,(m,a,b,c)=>'Verdana '+(/^\d\d$/.test(c)?c+', '+a:a)+(b==='TH'?' Townhouses':' Residence')):TITLE[t]||t;
@@ -925,7 +925,7 @@ const nameOf=k=>{const m=mapOf(k);if(m)return m[1];const[a,b]=split(k);return ti
 const kindOf=k=>(mapOf(k)||[])[2]||split(k)[0];
 const live=a=>({id:a[0],beds:a[1],type:a[2],sub:a[3],view:a[4],pos:a[5],floor:a[6],int:a[7],ext:a[8],total:a[9],plot:a[10],price:a[11],nets:a[13]});
 function read(d,k){const m=mapOf(k),kd=kindOf(k),out={},b=d[kd];if(!b)return out;for(const t in b.sheets)if(m?m[3].test(t):t===split(k)[1])for(const a of b.sheets[t].u){const u=live(a);u.sheet=t;u.note=b.sheets[t].p[a[12]]||'';u.cost=u.price||Math.min(...u.nets.map(n=>n[1]),Infinity);if(u.cost===Infinity)u.cost=0;u.of=Policy.offers(kd,u);out[u.id]=u}return out}
-const FID=(f,n)=>n.replace('*',f),FL={0:'الأرضي',P:'البوديوم'},fname=f=>FL[f]||'دور '+f;let where={};
+const FID=(f,n)=>n.replace('*',f),FL={0:'الأرضي',P:'البوديوم'},fname=(f,p)=>f==='0'&&p==='fujairah:TOWER A'?'الميزانين':FL[f]||'دور '+f;let where={};
 // what is drawn now: the master plan, or one floor of a tower
 const geo=()=>{if(plans[p])return plans[p];const P=fps[p];if(!P||fl===null)return null;const vi=new Map(P.floors).get(fl),v=P.views[vi],k=pack(P.pack);return{w:v.w,h:v.h,src:k&&k[vi],floor:1,units:Object.entries(v.u).map(([n,q])=>{const X=q.map(c=>c[0]),Y=q.map(c=>c[1]);return[FID(fl,n),(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,q,n.replace(/.*\*|.*-/,'').replace(/^1(\d\d)$/,'$1')]})}};
 const floorOf=id=>where[id]??null;
@@ -937,7 +937,7 @@ const corners=(u,g)=>{if(g.floor)return u[3].map(c=>[-c[1],c[0]]);const a=u[3]*M
 function menu(){
   let h='<optgroup label="على الماستر بلان">'+MAPS.map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')+'</optgroup>';
   for(const k in KIND){const b=data[k];if(!b)continue;const o=Object.keys(b.sheets).filter(t=>b.sheets[t].u.length&&!MAPS.some(m=>m[2]===k&&m[3].test(t)));
-    if(o.length)h+=`<optgroup label="${KIND[k]}">`+o.map(t=>`<option value="${esc(k+':'+t)}">${esc((k==='mgmt'?'Management: '+t:title(k,t)))} (${b.sheets[t].u.length})</option>`).join('')+'</optgroup>'}
+    if(o.length)h+=`<optgroup label="${KIND[k]}">`+o.map(t=>`<option value="${esc(k+':'+t)}">${esc((k==='mgmt'?'Management: '+t:title(k,t)))} (${b.sheets[t].u.length+extra(k,t)})</option>`).join('')+'</optgroup>'}
   $('proj').innerHTML=h;$('proj').value=p;if($('proj').selectedIndex<0){p='taormina';$('proj').value=p}
 }
 
@@ -982,7 +982,7 @@ function strip(){
   const P=fps[p],b=$('fs');b.hidden=!P;main().classList.toggle('fs',!!P);const g=geo();
   if(g){const a=g.units.filter(u=>units[u[0]]).length;$('kA').textContent=a;$('kS').textContent=g.units.length-a}
   if(!P)return;const x=b.scrollLeft,c={};for(const id of shown){const f=floorOf(id);c[f]=(c[f]||0)+1}
-  b.innerHTML=`<button data-f="" class="${fl===null?'on':''}">كل الأدوار</button>`+P.floors.map(([f])=>`<button data-f="${f}" class="${f===fl?'on':''}">${fname(f)}<small>${c[f]||0} متاح</small></button>`).join('');b.scrollLeft=x;
+  b.innerHTML=`<button data-f="" class="${fl===null?'on':''}">كل الأدوار</button>`+P.floors.map(([f])=>`<button data-f="${f}" class="${f===fl?'on':''}">${fname(f,$('proj').value)}<small>${c[f]||0} متاح</small></button>`).join('');b.scrollLeft=x;
 }
 $('fs').onclick=e=>{const b=e.target.closest('button');if(!b)return;close();fl=b.dataset.f===''?null:b.dataset.f;draw();render()};
 
@@ -1012,6 +1012,7 @@ function hits(){
   return{av,sold};
 }
 const BED=u=>u.beds==='R'?esc(u.type):u.beds==='0'?'ستوديو':u.beds==='1'?'غرفة':u.beds==='2'?'غرفتين':u.beds?u.beds+' غرف':esc(u.type),POS={c:'زاوية',m:'وسط'};
+function extra(k,t){const key=k+':'+t,mg=MG[key];if(!mg||!data.mgmt||!fps[key])return 0;const on=new Set(),hit=new Set();for(const[f,v]of fps[key].floors)for(const n in fps[key].views[v].u)on.add(FID(f,n));for(const u of data[k].sheets[t].u)on.delete(u[0]);for(const s in data.mgmt.sheets)for(const u of data.mgmt.sheets[s].u){const[g,i]=u[0].includes(' | ')?u[0].split(' | '):['',u[0]];if(mg.test(s+'|'+g)&&on.has(i))hit.add(i)}return hit.size}
 function render(){
   let {av,sold}=hits();shown=new Set(av);const one=fps[p]&&fl!==null&&!val('q').trim();if(one)av=av.filter(id=>floorOf(id)===fl);
   $('n').textContent=av.length+' متاح'+(one?' في '+fname(fl):'')+(sold.length?' و'+sold.length+' مباعة':'');
