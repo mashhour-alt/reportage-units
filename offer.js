@@ -74,7 +74,7 @@ function layKey(u,kind){
 let whole=null;
 async function layout(u,kind){
  const k=layKey(u,kind),v=k&&LAY[k];if(!v)return{no:1};
- for(let n=0;n<2;n++)try{let b=whole;if(!b){const r=await fetch('layouts.bin',{headers:{Range:`bytes=${v[0]}-${v[0]+v[1]-1}`}});if(!r.ok)throw 0;b=await r.arrayBuffer();if(r.status===206)return{i:await img(URL.createObjectURL(new Blob([b],{type:'image/webp'})))};whole=b}
+ for(let n=0;n<2;n++)try{let b=whole;if(!b){const r=await fetch('layouts.bin?v=2936073f',{headers:{Range:`bytes=${v[0]}-${v[0]+v[1]-1}`}});if(!r.ok)throw 0;b=await r.arrayBuffer();if(r.status===206)return{i:await img(URL.createObjectURL(new Blob([b],{type:'image/webp'})))};whole=b}
   return{i:await img(URL.createObjectURL(new Blob([b.slice(v[0],v[0]+v[1])],{type:'image/webp'})))}}catch(e){window.layErr=String(e)}
  return{bad:1}}
 // the project's plan with the unit marked: all of it, and for a master plan also the part around the unit

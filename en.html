@@ -1079,7 +1079,7 @@ function pick(id,fly=true){
 // PDF offers for one unit
 async function offers2(u){
   const b=$('of2'),at=sel,kd=u.mg?'mgmt':kindOf(p),bad='<p class="warn">The offer could not be prepared. Check your connection and try again.</p>';b.hidden=true;
-  try{if(!window.Offer)await lib('offer.js')}catch{return}if(sel!==at||!b.isConnected)return;
+  try{if(!window.Offer)await lib('offer.js?v=5921a50e')}catch{return}if(sel!==at||!b.isConnected)return;
   const c=Offer.can(u,kd);b.hidden=!c.sales&&!c.cash;b.innerHTML=(c.sales?'<button data-o="sales">Sales Offer</button>':'')+(c.cash?'<button data-o="cash">Cash Offer</button>':'');
   for(const e of b.children)e.onclick=()=>{for(const z of b.children)z.setAttribute('aria-pressed',z===e);try{Offer.open({u,kind:e.dataset.o,sk:kd,lang:document.documentElement.lang==='en'?'en':'ar',p,now:()=>p,geo,corners,pack,packOf:()=>fps[p].pack},$('ofr'))}catch(x){window.offerErr=String(x&&x.stack||x);$('ofr').innerHTML=bad}};
 }
@@ -1203,7 +1203,7 @@ function labels(keep){
     if(!keep)m.pos=Object.keys(at4).find(c=>free(at4[c]))||'';e.classList.toggle('off',!m.pos);const o=at4[m.pos||'dn'];m.setOffset(o);if(m.pos)put.push([p.x+o[0],p.y+o[1],w,h])}
 }
 const label3=()=>{if(!lab)lab=requestAnimationFrame(()=>{lab=0;labels(true)})};
-async function models3(){if(!m3||!geoP.length)return;try{await lib('real3d.js');if(!mdl){mdl=Real3D.mapModels();m3.addLayer(mdl,(m3.getStyle().layers.find(l=>l.type==='symbol')||{}).id)}
+async function models3(){if(!m3||!geoP.length)return;try{await lib('real3d.js?v=695f783c');if(!mdl){mdl=Real3D.mapModels();m3.addLayer(mdl,(m3.getStyle().layers.find(l=>l.type==='symbol')||{}).id)}
   mdl.set(here().map(g=>({id:g.id,at:mid([g]),parts:parts3(g)})));m3.setPaintProperty('u3','fill-extrusion-opacity',0);setKey='';points()}catch(e){window.r3err=String(e&&e.stack||e)}}
 function solidsIn(){if(!m3||!m3.getSource('u3'))return;const s=em+Object.values(data).map(b=>b.at||b.date).join();if(s===m3s&&!edit)return;m3s=s;m3.getSource('u3').setData({type:'FeatureCollection',features:here().flatMap(solids)});clearTimeout(solidsIn.t);solidsIn.t=setTimeout(models3,edit?150:0);m3.getSource('g3').setData({type:'FeatureCollection',features:here().flatMap(g=>g.parts.filter(q=>q.pl).map(q=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[ring(q.pl,place(q))]}})))})}
 let loading3=null;
@@ -1235,7 +1235,7 @@ let r3=null,r3n=0;
 function shut(){r3n++;$('r3h').hidden=true;const w=$('r3');w.classList.remove('on');w.hidden=true;if(r3){r3.dispose();r3=null}$('r3l').replaceChildren()}
 async function real(g){
   const n=++r3n,w=$('r3'),hint=t=>{$('r3h').hidden=!t;$('r3h').textContent=t};if(edit)return;
-  try{hint('Preparing the 3D model…');await Promise.all([lib('real3d.js'),new Promise(r=>{let d=0;const go=()=>d++||r();setTimeout(()=>{m3.once('idle',go);setTimeout(go,4500);if(m3.loaded()&&!m3.isMoving())go()},calm()?80:1700)})]);if(n!==r3n)return;
+  try{hint('Preparing the 3D model…');await Promise.all([lib('real3d.js?v=695f783c'),new Promise(r=>{let d=0;const go=()=>d++||r();setTimeout(()=>{m3.once('idle',go);setTimeout(go,4500);if(m3.loaded()&&!m3.isMoving())go()},calm()?80:1700)})]);if(n!==r3n)return;
     const small=matchMedia('(pointer:coarse),(max-width:900px)').matches,parts=parts3(g);const[,sat]=await Promise.all([aerial3(g,parts),sat3(g,parts,small).catch(()=>null)]),a=around3(g,feats3(),parts,small);if(sat){a.sat=true;a.ground=sat;const f=feats3();if(!f||!f.road.length)a.roads=[]}if(n!==r3n)return;
     w.hidden=false;$('r3a').setAttribute('aria-pressed','false');const many=parts.length>1,L={};
     if(many)for(const p of parts){const e=document.createElement('button');e.className='pt';e.innerHTML=`<span class="cp"><b dir="auto">${esc(p.label)}</b><i>${p.avail.size?p.avail.size+' available':'None available'}</i></span>`;e.onclick=()=>r3.look(p.key);$('r3l').append(L[p.key]=e)}
@@ -1331,7 +1331,7 @@ new ResizeObserver(()=>map&&map.invalidateSize()).observe($('map'));
 const newer=(a,b)=>!!(a&&a.sheets&&(!b||(a.at||0)>(b.at||0)&&(!b.date||!a.date||a.date>=b.date||!!b.at)));
 (async()=>{
   try{
-    const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};[plans,data,fps,geoP,pic3]=await Promise.all([UNITS,get('data.json'),get('floors.json').catch(()=>({})),get('geo.json').catch(()=>[]),get('icons.json').catch(()=>({}))]);
+    const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};[plans,data,fps,geoP,pic3]=await Promise.all([UNITS,get('data.json'),get('floors.json').catch(()=>({})),get('geo.json?v=7b6a7069').catch(()=>[]),get('icons.json').catch(()=>({}))]);
     let mine=false;const pubAt=load('pub-at')||0;for(const k in KIND){const m=load('s2-'+k);if(newer(m,data[k])){data[k]=m;if(m.at>pubAt)mine=true}}
     const f=load('f-v2')||{};if(f.p&&(mapOf(f.p)||((data[split(f.p)[0]]||{}).sheets||{})[split(f.p)[1]]))p=f.p;
     const v1=load('m-v1')||{};if(EM[v1.em])em=v1.em;if(geoP.length&&v1.mode!=='plan')mode='map';else{mode='plan';em=emOf(p)||em}
