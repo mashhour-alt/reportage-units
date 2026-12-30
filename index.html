@@ -935,16 +935,20 @@ const MAPS=[['taormina','Taormina Village','dubai',/^taormina/i],['hills','Repor
 const TITLE={'VERSO- MEYDAN 1':'Verso','EPOQUE - MEYDAN 2':'Epoque','ALBA PROJECT':'Alba','MARLIN 3 - ICON':'Marlin Icon','SILA-MASDAR':'Sila','SENSI-SAADIYAT':'Sensi','BAIA-RAHA':'BAIA Raha','THE DISTRICT':'The District','REPORTAGE TOWER':'Reportage Tower','MARLIN 2':'Marlin 2','SELINA':'Selina Bay','PERLA 1 & 2':'Perla 1 and 2','TOWER A':'Oceana Tower A','TOWER B':'Oceana Tower B','TOWNHOUSE-Oceana':'Oceana Townhouses'};
 // units kept in the management workbook that sit inside these projects
 const MG={taormina:/TAORMINA 2/,'abudhabi:THE DISTRICT':/DISTRICT/,'abudhabi:BAIA-RAHA':/BAIA/,'fujairah:TOWER B':/OCEANA/,'fujairah:TOWER A':/FUJAIRAH TOWER A/,'abudhabi:SENSI-SAADIYAT':/SENSI/};for(const t of['C1','C2','C3','E1','E2'])MG['wadi:'+t]=/THE WADI/;for(const t of'ABCD')MG['brabus:Tower '+t]=/BRABUS/;
+Object.assign(MG,{'abudhabi:PERLA 1 & 2':/\|PERLA 1$/,'abudhabi:SELINA':/\|SELINA/,'abudhabi:REPORTAGE TOWER':/\|REPORTAGE TOWER$/,'dubai:ALBA PROJECT':/\|ALBA$/,'abudhabi:MARLIN 2':/\|MARLIN 2$/});
+// projects whose units come only in the management workbook, gathered from all its sheets by the name before the bar
+const OWN={'mgmt:VISTA 1':'Vista 1','mgmt:VISTA 3':'Vista 3','mgmt:PERLA 2':'Perla 2','mgmt:PERLA 3':'Perla 3','mgmt:GATE':'The Gate','mgmt:OASIS 2':'Oasis 2','mgmt:ROYAL PARK':'Royal Park','mgmt:RUKAN TOWER':'Rukan Tower','mgmt:VERDANA 1':'Verdana 1'},isOwn=(k,t,id)=>id.startsWith(split(k)[1]+' | ')||t===split(k)[1];
+const full=ids=>{const m=new Map();for(const i of ids)m.set(i.split(' | ').pop(),i);return m};
 let plans,fps={},fl=null,data,prev=null,db=null,p='taormina',units={},order=[],sel=null,map,shapes={},tiles={},pin,shown=new Set();
 const mapOf=k=>MAPS.find(m=>m[0]===k),split=k=>[k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1)];
 const title=(k,t)=>k==='wadi'?'The Wadi '+t.replace(/tower /i,''):k==='brabus'?'Brabus '+t:k==='verdana'?t.replace(/^Verdana (\w+) (Res\.|TH) - (\w+).*/i,(m,a,b,c)=>'Verdana '+(/^\d\d$/.test(c)?c+', '+a:a)+(b==='TH'?' Townhouses':' Residence')):TITLE[t]||t;
-const nameOf=k=>{const m=mapOf(k);if(m)return m[1];const[a,b]=split(k);return title(a,b)};
+const nameOf=k=>{if(OWN[k])return OWN[k];const m=mapOf(k);if(m)return m[1];const[a,b]=split(k);return title(a,b)};
 const kindOf=k=>(mapOf(k)||[])[2]||split(k)[0];
 const live=a=>({id:a[0],beds:a[1],type:a[2],sub:a[3],view:a[4],pos:a[5],floor:a[6],int:a[7],ext:a[8],total:a[9],plot:a[10],price:a[11],nets:a[13]});
-function read(d,k){const m=mapOf(k),kd=kindOf(k),out={},b=d[kd];if(!b)return out;for(const t in b.sheets)if(m?m[3].test(t):t===split(k)[1])for(const a of b.sheets[t].u){const u=live(a);u.sheet=t;u.note=b.sheets[t].p[a[12]]||'';u.cost=u.price||Math.min(...u.nets.map(n=>n[1]),Infinity);if(u.cost===Infinity)u.cost=0;u.of=Policy.offers(kd,u);out[u.id]=u}return out}
+function read(d,k){const m=mapOf(k),kd=kindOf(k),out={},b=d[kd];if(!b)return out;for(const t in b.sheets)if(OWN[k]||(m?m[3].test(t):t===split(k)[1]))for(const a of b.sheets[t].u){if(OWN[k]&&!isOwn(k,t,a[0]))continue;const u=live(a);u.sheet=t;u.note=b.sheets[t].p[a[12]]||'';u.cost=u.price||Math.min(...u.nets.map(n=>n[1]),Infinity);if(u.cost===Infinity)u.cost=0;u.of=Policy.offers(kd,u);out[u.id]=u}return out}
 const FID=(f,n)=>n.replace('*',f),FL={0:'الأرضي',P:'البوديوم'},fname=(f,p)=>f==='0'&&p==='fujairah:TOWER A'?'الميزانين':FL[f]||'دور '+f;let where={};
 // what is drawn now: the master plan, or one floor of a tower
-const geo=()=>geoOf(p,fl),geoOf=(p,fl)=>{if(plans[p])return plans[p];const P=fps[p];if(!P||fl===null)return null;const vi=new Map(P.floors).get(fl),v=P.views[vi],k=pack(P.pack);return{w:v.w,h:v.h,src:k&&k[vi],floor:1,units:Object.entries(v.u).map(([n,q])=>{const X=q.map(c=>c[0]),Y=q.map(c=>c[1]);return[FID(fl,n),(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,q,n.replace(/.*\*|.*-/,'').replace(/^1(\d\d)$/,'$1')]})}};
+const geo=()=>geoOf(p,fl),geoOf=(p,fl)=>{if(plans[p])return plans[p];const P=fps[p];if(!P||fl===null)return null;const vi=new Map(P.floors).get(fl),v=P.views[vi],k=pack(P.pack);return{w:v.w,h:v.h,src:k&&k[vi],floor:1,units:Object.entries(v.u).map(([n,q])=>{const X=q.map(c=>c[0]),Y=q.map(c=>c[1]);return[FID(fl,n),(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,q,n.replace(/.* \| /,'').replace(/.*\*|.*-/,'').replace(/^1(\d\d)$/,'$1')]})}};
 const floorOf=id=>where[id]??null;
 const area=q=>Math.abs(q.reduce((t,[x,y],i)=>{const[a,b]=q[(i+1)%q.length];return t+x*b-a*y},0)/2);
 const inside=(x,y,q)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[j],[c,d]=q[i];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
@@ -954,6 +958,7 @@ const corners=(u,g)=>{if(g.floor)return u[3].map(c=>[-c[1],c[0]]);const a=u[3]*M
 function menu(){
   avc={};let h=`<option value="">${mode==='map'?'اختار مشروع في '+EM[em]:'خريطة '+EM[em]}</option>`;const ms=MAPS.filter(m=>emOf(m[0])===em);if(ms.length)h+='<optgroup label="على الماستر بلان">'+ms.map(m=>`<option value="${m[0]}">${esc(m[1])} (${avail(m[0]).size})</option>`).join('')+'</optgroup>';
   for(const k in KIND){const b=data[k];if(!b)continue;const o=Object.keys(b.sheets).filter(t=>b.sheets[t].u.length&&!MAPS.some(m=>m[2]===k&&m[3].test(t))&&['',em].includes(emOf(k+':'+t)));
+    if(k==='mgmt'){const w=Object.keys(OWN).filter(q=>emOf(q)===em&&!o.includes(split(q)[1])&&avail(q).size);if(w.length)h+='<optgroup label="مشاريع وحدات الإدارة">'+w.map(q=>`<option value="${q}">${esc(OWN[q])} (${avail(q).size})</option>`).join('')+'</optgroup>'}
     if(o.length)h+=`<optgroup label="${KIND[k]}">`+o.map(t=>`<option value="${esc(k+':'+t)}">${esc((k==='mgmt'?'Management: '+t:title(k,t)))} (${avail(k+':'+t).size})</option>`).join('')+'</optgroup>'}
   $('proj').innerHTML=h;$('proj').value=mode==='map'?'':p;if($('proj').selectedIndex<0)$('proj').value='';
 }
@@ -1039,7 +1044,7 @@ function render(){
 }
 function setup(){
   where={};const ids=[];if(fps[p])for(const[f,v]of fps[p].floors)for(const n of Object.keys(fps[p].views[v].u).sort()){const id=FID(f,n);if(!(id in where)){where[id]=f;ids.push(id)}}
-  units=read(data,p);const mg=MG[p];if(mg&&data.mgmt){const on=new Set(plans[p]?plans[p].units.map(u=>u[0]):ids);for(const t in data.mgmt.sheets){const m=read(data,'mgmt:'+t);for(const k in m){const[g,i]=k.includes(' | ')?k.split(' | '):['',k];if(mg.test(t+'|'+g)&&on.has(i)&&!units[i]){m[k].id=i;m[k].g=g;m[k].mg=1;units[i]=m[k]}}}}
+  units=read(data,p);const mg=MG[p];if(mg&&data.mgmt){const on=full(plans[p]?plans[p].units.map(u=>u[0]):ids);for(const t in data.mgmt.sheets){const m=read(data,'mgmt:'+t);for(const k in m){const[g,i]=k.includes(' | ')?k.split(' | '):['',k];const f=mg.test(t+'|'+g)&&on.get(i);if(f&&!units[f]){m[k].id=f;m[k].g=g;m[k].mg=1;units[f]=m[k]}}}}
   order=plans[p]?plans[p].units.map(u=>u[0]):fps[p]?ids:Object.keys(units);
   if(plans[p]||fps[p])for(const id in units)if(!order.includes(id))order.push(id);
   const v=val('view'),s=[...new Set(Object.values(units).map(u=>u.view).filter(Boolean))].sort();$('view').replaceChildren(new Option('كل الإطلالات',''),...s.map(x=>new Option(x,x)));$('view').value=s.includes(v)?v:'';
@@ -1078,8 +1083,8 @@ function pick(id,fly=true){
 }
 // a management unit's place on its own project's plan
 function alt(u){
-  if(kindOf(p)!=='mgmt')return null;const[g,i]=u.id.includes(' | ')?u.id.split(' | '):['',u.id],ok=(k,f)=>({p:k,u:{...u,id:i,g:g||u.sheet},now:()=>k,geo:()=>geoOf(k,f),packOf:()=>fps[k].pack});
-  for(const k in MG)if(MG[k].test(u.sheet+'|'+g)){if(plans[k]){if(plans[k].units.some(x=>x[0]===i))return ok(k,null)}else if(fps[k])for(const[f,v]of fps[k].floors)for(const n in fps[k].views[v].u)if(FID(f,n)===i)return ok(k,f)}
+  if(kindOf(p)!=='mgmt')return null;const[g,i]=u.id.includes(' | ')?u.id.split(' | '):['',u.id],ok=(k,f,d=i)=>({p:k,u:{...u,id:d,g:g||u.sheet},now:()=>k,geo:()=>geoOf(k,f),packOf:()=>fps[k].pack});
+  for(const k of[...Object.keys(MG),...Object.keys(OWN)])if(MG[k]?MG[k].test(u.sheet+'|'+g):g&&split(k)[1]===g){if(plans[k]){if(plans[k].units.some(x=>x[0]===i))return ok(k,null)}else if(fps[k])for(const[f,v]of fps[k].floors)for(const n in fps[k].views[v].u){const d=FID(f,n);if(d.split(' | ').pop()===i)return ok(k,f,d)}}
   return null}
 // PDF offers for one unit
 async function offers2(u){
@@ -1090,7 +1095,7 @@ async function offers2(u){
   for(const e of b.children)e.onclick=()=>{for(const z of b.children)z.setAttribute('aria-pressed',z===e);try{Offer.open({...ctx,kind:e.dataset.o},$('ofr'))}catch(x){window.offerErr=String(x&&x.stack||x);$('ofr').innerHTML=bad}};
 }
 function close(){sel=null;$('card').hidden=true;$('find').hidden=false;if(pin){pin.remove();pin=null}if(!geo())mark()}
-const first=()=>{const P=fps[p];fl=null;if(P){const c={};for(const a of(((data[split(p)[0]]||{}).sheets||{})[split(p)[1]]||{u:[]}).u){for(const[f,v]of P.floors)for(const n in P.views[v].u)if(FID(f,n)===a[0])c[f]=1}fl=(P.floors.find(([f])=>c[f])||P.floors[0])[0]}};
+const first=()=>{const P=fps[p];fl=null;if(P){const c={},A=avail(p);for(const[f,v]of P.floors)for(const n in P.views[v].u)if(A.has(FID(f,n)))c[f]=1;fl=(P.floors.find(([f])=>c[f])||P.floors[0])[0]}};
 function show(){close();setup();render()}
 
 // ---- new sheets
@@ -1137,12 +1142,12 @@ $('file').onchange=async e=>{
 // ---- 3D project map: every building stands at its real size, built from the floor plans
 const EM={dubai:'دبي',abudhabi:'أبوظبي',fujairah:'الفجيرة'},AREA={reem:'جزيرتي الريم والمارية',raha:'الراحة وياس ومصدر'},VIEW={dubai:[55.245,25.075,10.2],abudhabi:[54.5,24.475,10.6],fujairah:[56.348,25.5955,15.2]},FH=3.4;
 let geoP=[],mode='map',em='dubai',m3=null,foc=null,mk=[],moved=false,edit=null,m3s='';
-const emOf=k=>{const g=geoP.find(x=>x.parts.some(q=>q.key===k));if(g)return g.em;const[a,b]=split(k);if(a==='fujairah')return'fujairah';if(a==='dubai'||a==='verdana')return'dubai';if(a==='mgmt')return/FUJAIRAH/.test(b)?'fujairah':/MNGT/.test(b)?'':'abudhabi';return mapOf(k)?(mapOf(k)[2]==='abudhabi'?'abudhabi':'dubai'):'abudhabi'};
+const emOf=k=>{if(/^mgmt:(RUKAN TOWER|VERDANA 1)$/.test(k))return'dubai';const g=geoP.find(x=>x.parts.some(q=>q.key===k));if(g)return g.em;const[a,b]=split(k);if(a==='fujairah')return'fujairah';if(a==='dubai'||a==='verdana')return'dubai';if(a==='mgmt')return/FUJAIRAH/.test(b)?'fujairah':/MNGT/.test(b)?'':'abudhabi';return mapOf(k)?(mapOf(k)[2]==='abudhabi'?'abudhabi':'dubai'):'abudhabi'};
 const partOf=k=>{for(const g of geoP)for(const q of g.parts)if(q.key===k)return q};
 let avc={};
 function avail(k){
-  if(avc[k])return avc[k];const o=avc[k]=new Set(),mm=mapOf(k),b=data[kindOf(k)];if(b)for(const t in b.sheets)if(mm?mm[3].test(t):t===split(k)[1])for(const u of b.sheets[t].u)o.add(u[0]);
-  const mg=MG[k];if(mg&&data.mgmt){const on=new Set(plans[k]?plans[k].units.map(u=>u[0]):[]);if(fps[k])for(const[f,v]of fps[k].floors)for(const n in fps[k].views[v].u)on.add(FID(f,n));for(const s in data.mgmt.sheets)for(const u of data.mgmt.sheets[s].u){const[g,i]=u[0].includes(' | ')?u[0].split(' | '):['',u[0]];if(mg.test(s+'|'+g)&&on.has(i))o.add(i)}}
+  if(avc[k])return avc[k];const o=avc[k]=new Set(),mm=mapOf(k),b=data[kindOf(k)];if(b)for(const t in b.sheets)if(OWN[k]||(mm?mm[3].test(t):t===split(k)[1]))for(const u of b.sheets[t].u)if(!OWN[k]||isOwn(k,t,u[0]))o.add(u[0]);
+  const mg=MG[k];if(mg&&data.mgmt){const ids=plans[k]?plans[k].units.map(u=>u[0]):[];if(fps[k])for(const[f,v]of fps[k].floors)for(const n in fps[k].views[v].u)ids.push(FID(f,n));const on=full(ids);for(const s in data.mgmt.sheets)for(const u of data.mgmt.sheets[s].u){const[g,i]=u[0].includes(' | ')?u[0].split(' | '):['',u[0]];const f=mg.test(s+'|'+g)&&on.get(i);if(f)o.add(f)}}
   return o;
 }
 const count=g=>g.parts.reduce((n,q)=>n+avail(q.key).size,0);
@@ -1157,7 +1162,7 @@ function solids(g){
   const F=[],add=(c,b,h,col,pr)=>F.push({type:'Feature',properties:{b,h,c:col,...pr},geometry:{type:'Polygon',coordinates:[c]}});
   for(const q of g.parts){const f=place(q),A=avail(q.key),pr={k:q.key};
     if(q.k==='v'){for(const id in q.u)add(ring(q.u[id],f),0,q.h,A.has(id)?'#00b873':'#dcd6cb',{...pr,u:id});continue}
-    if(q.k==='b'){for(let i=0;i<q.n;i++)for(const m of q.m){add(ring(m,f),i*FH,i*FH+2.9,'#dcd6cb',pr);add(ring(m,f),i*FH+2.9,i*FH+FH,'#a9a69c',pr)}continue}
+    if(q.k==='b'){for(const[,qn,qm]of q.tr||[[0,q.n,q.m]])for(let i=0;i<qn;i++)for(const m of qm){add(ring(m,f),i*FH,i*FH+2.9,'#dcd6cb',pr);add(ring(m,f),i*FH+2.9,i*FH+FH,'#a9a69c',pr)}continue}
     const L=[...q.floors].reverse(),lo=lvl(q)-L.length;if(lo>0)for(const m of q.views[L[0][1]].m)add(ring(m,f),0,lo*FH,'#b9b5aa',pr);
     L.forEach(([fl,vi],i)=>{const v=q.views[vi],b=q.lv?0:(lo+i)*FH,h=q.lv?q.lv*FH:b+FH;for(const m of v.m)add(ring(m,f),b,b+.5,'#a9a69c',pr);for(const n in v.u){const id=FID(fl,n);add(ring(v.u[n],f),b+.5,h,A.has(id)?'#00b873':'#e4dfd5',{...pr,u:id})}});
     for(const m of q.views[L[L.length-1][1]].m){const t=q.lv?q.lv*FH:(lo+L.length)*FH;add(ring(m,f),t,t+.6,'#cfcabf',pr)}
@@ -1254,7 +1259,7 @@ function tabs(){for(const b of $('em').children)b.setAttribute('aria-pressed',b.
 // list beside the map: the same choice without the map
 function side(){
   const o=$('projs');if(foc&&foc.em!==em)foc=null;
-  if(foc){const g=foc;o.innerHTML=`<button class="txt" id="bk">كل مشاريع ${EM[em]}</button><h2 dir="auto">${esc(g.name)}</h2><p class="mu">${count(g)} وحدة متاحة${g.parts.some(q=>q.k!=='b')?'. دوس «ورّيني المتاح» يتلوّن على المجسم.':''}</p>${g.parts.some(q=>q.ap&&q.k!=='b')||g.parts.every(q=>q.k==='b')?'<p class="mu">مكان المجسم على الخريطة تقريبي.</p>':''}${'<p class="mu">الأدوار وحدود المبنى من المخططات. شكل الواجهة والتشطيب تصوّر توضيحي، مش الرندر الرسمي للشركة.</p>'}${g.parts.some(q=>q.k==='b')?'<p class="mu">'+(g.parts.length>1?'المباني اللي':'المبنى ده')+' من غير مخطط مرسومة بشكل تقريبي.</p>':''}<ul>${g.parts.map(q=>`<li><button data-k="${esc(q.key)}"><b dir="auto">${esc(q.t||'افتح المخطط والوحدات')}</b><i>${avail(q.key).size} متاح</i></button></li>`).join('')}</ul>${load('gh-key')?'<button class="txt" id="ed">ظبط مكان المجسم</button><div id="edb"></div>':''}`;
+  if(foc){const g=foc;o.innerHTML=`<button class="txt" id="bk">كل مشاريع ${EM[em]}</button><h2 dir="auto">${esc(g.name)}</h2><p class="mu">${count(g)} وحدة متاحة${g.parts.some(q=>q.k!=='b')?'. دوس «ورّيني المتاح» يتلوّن على المجسم.':''}</p>${g.parts.some(q=>q.ap)?'<p class="mu">مكان المجسم على الخريطة تقريبي.</p>':''}${'<p class="mu">'+(g.parts.some(q=>q.k!=='b')?'الأدوار وحدود المبنى من المخططات. ':'')+'شكل الواجهة والتشطيب تصوّر توضيحي، مش الرندر الرسمي للشركة.</p>'}${g.parts.some(q=>q.k==='b')?'<p class="mu">'+(g.parts.length>1?'المباني اللي من غير مخطط أدوار حدودها وعدد أدوارها تقريبي.':'المبنى ده لسه من غير مخطط أدوار: حدوده من صورة القمر الصناعي أو رسم الشركة، وعدد أدواره تقريبي.')+'</p>':''}<ul>${g.parts.map(q=>`<li><button data-k="${esc(q.key)}"><b dir="auto">${esc(q.t||'افتح المخطط والوحدات')}</b><i>${avail(q.key).size} متاح</i></button></li>`).join('')}</ul>${load('gh-key')?'<button class="txt" id="ed">ظبط مكان المجسم</button><div id="edb"></div>':''}`;
     $('bk').onclick=()=>{foc=null;edit=null;map3()};if($('ed'))$('ed').onclick=()=>editor(g)}
   else o.innerHTML=`<h2>مشاريع ${EM[em]}</h2><p class="mu">اختار المشروع من الخريطة أو من هنا.</p><ul>${here().sort((a,b)=>count(b)-count(a)).map(g=>`<li><button data-g="${g.id}"><span>${icon(g,52,40)}</span><b dir="auto">${esc(g.name)}</b><i>${count(g)} متاح</i></button></li>`).join('')}</ul>`;
   for(const b of o.querySelectorAll('[data-g]'))b.onclick=()=>{focus(geoP.find(g=>g.id===b.dataset.g));document.querySelector('aside').scrollTop=0};
@@ -1275,7 +1280,7 @@ function parts3(g){
   const o=mid([g]),kx=111319.5*Math.cos(o[1]*Math.PI/180),un=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push([a[i]/10,a[i+1]/10]);return r};
   return g.parts.map(q=>{const A=avail(q.key),p={key:q.key,label:q.t||g.name,at:[(q.at[0]-o[0])*kx,(q.at[1]-o[1])*110800],rot:q.rot,avail:A};
     if(q.k==='v'){p.villas=Object.entries(q.u).map(([id,a])=>[id,un(a),un((q.uo||q.u)[id])]);p.plot=q.pl&&un(q.pl);p.wall=!!q.gr;p.rings=q.m.map(un);p.find=(x,y)=>{for(const[n,r]of p.villas){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}if(c)return n}return null};return p}
-    if(q.k==='b'){p.tiers=[[0,q.n,q.m.map(un)]];return p}
+    if(q.k==='b'){p.tiers=q.tr?q.tr.map(t=>[t[0],t[1],t[2].map(un)]):[[0,q.n,q.m.map(un)]];return p}
     p.tiers=q.lv?[[0,q.lv,q.tr[0][2].map(un)]]:q.tr.map(t=>[t[0],t[1],t[2].map(un)]);
     const L=[...q.floors].reverse(),lo=lvl(q)-L.length,cache={};
     // nearest flat of that floor to a point just behind the glass
@@ -1337,7 +1342,7 @@ new ResizeObserver(()=>map&&map.invalidateSize()).observe($('map'));
 const newer=(a,b)=>!!(a&&a.sheets&&(!b||(a.at||0)>(b.at||0)&&(!b.date||!a.date||a.date>=b.date||!!b.at)));
 (async()=>{
   try{
-    const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};[plans,data,fps,geoP,pic3]=await Promise.all([UNITS,get('data.json'),get('floors.json').catch(()=>({})),get('geo.json?v=7b6a7069').catch(()=>[]),get('icons.json').catch(()=>({}))]);
+    const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};[plans,data,fps,geoP,pic3]=await Promise.all([UNITS,get('data.json'),get('floors.json').catch(()=>({})),get('geo.json?v=d7c6064c').catch(()=>[]),get('icons.json').catch(()=>({}))]);
     let mine=false;const pubAt=load('pub-at')||0;for(const k in KIND){const m=load('s2-'+k);if(newer(m,data[k])){data[k]=m;if(m.at>pubAt)mine=true}}
     const f=load('f-v2')||{};if(f.p&&(mapOf(f.p)||((data[split(f.p)[0]]||{}).sheets||{})[split(f.p)[1]]))p=f.p;
     const v1=load('m-v1')||{};if(EM[v1.em])em=v1.em;if(geoP.length&&v1.mode!=='plan')mode='map';else{mode='plan';em=emOf(p)||em}
