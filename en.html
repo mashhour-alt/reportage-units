@@ -694,10 +694,36 @@ h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;flex:none}
 </style>
 <header>
   <h1>Reportage units</h1>
+  <button id="cty" aria-haspopup="true" aria-expanded="false" aria-controls="ctys" hidden></button><div id="ctys" role="group" aria-label="Country" hidden></div>
+  <div id="wct" role="group" aria-label="City"></div>
   <div id="em" role="group" aria-label="Emirate"><button data-e="dubai">Dubai</button><button data-e="abudhabi">Abu Dhabi</button><button data-e="fujairah">Fujairah</button></div>
-  <div class="pr2"><select id="proj" dir="ltr" aria-label="Project"></select><button id="to3" hidden>Map</button><a id="lang" href="index.html" lang="ar" hreflang="ar">العربية</a></div>
-  <div class="sheet"><span><span class="sw">Sheet </span><b id="date" class="num"></b></span><label>Upload<input id="file" type="file" accept=".xlsx,.xls" multiple></label></div>
+  <div class="pr2"><select id="proj" dir="ltr" aria-label="Project"></select><select id="wpr" dir="ltr" aria-label="Projects"></select><button id="to3" hidden>Map</button><a id="lang" href="index.html" lang="ar" hreflang="ar">العربية</a></div>
+  <div class="sheet"><span><span class="sw">Sheet </span><b id="date" class="num"></b><b id="wdt" class="num"></b></span><label>Upload<input id="file" type="file" accept=".xlsx,.xls" multiple></label></div>
 </header>
+<style>
+#cty{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid #ffffff66;border-radius:8px;background:#0d2a1e;color:#fff;font-weight:700;flex:none}#cty:hover{background:#0a2118}#cty[hidden]{display:none}.fg{border-radius:3px;width:28px;height:21px;object-fit:cover;flex:none;vertical-align:-3px;box-shadow:0 0 0 1px #0003}
+header{position:relative}#ctys{position:absolute;inset-block-start:calc(100% - 2px);inset-inline-start:12px;z-index:900;width:min(620px,calc(100vw - 24px));max-height:min(74vh,620px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0007;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px}
+#ctys button{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:start}#ctys button:hover{background:var(--soft)}#ctys button[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ok)}#ctys b,#ctys small{display:block;line-height:1.35}#ctys small{color:var(--mute);font-size:13px}#ctys .fg{width:36px;height:27px}
+#wct{display:flex;background:#0d2a1e;border-radius:10px;padding:3px;max-width:100%;overflow-x:auto}#wct button{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:none;color:#fff;font-weight:700;white-space:nowrap}#wct button[aria-pressed=true]{background:#fff;color:#173f2f}
+#wpr{flex:1 1 0;min-height:44px;border:0;border-radius:8px;background:#fff;color:#173f2f;font-weight:700;padding:0 10px}
+body:not(.world) :is(#wct,#wpr,#wdt),body.world :is(#em,#proj,#to3,#date,main,aside){display:none!important}
+#world{grid-row:2/-1;grid-column:1/-1;overflow:auto;background:var(--bg);padding:0 0 60px;position:relative}
+#world h2,#world h3,#world h4,#world p{margin:0}#world .mu{color:var(--mute);font-size:15px}#world .mu b,#world .mny{white-space:nowrap}#world i{font-style:normal;color:var(--mute)}#world #note{margin:14px 16px}
+.wo{padding:18px 22px;max-width:1500px;margin:auto}.wo h2{font-size:26px}.wo h3{font-size:20px;margin:24px 0 10px!important}#wm{height:300px;border-radius:12px;margin:14px 0 18px;background:#26332b;direction:ltr;z-index:0}
+.wp{width:0!important;height:0!important}.wp span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#0c130f;color:#fff;border-radius:8px;padding:5px 10px;font:700 13px/1.3 "IBM Plex Sans Arabic",Tahoma,sans-serif;box-shadow:0 2px 8px #0007;margin-top:-8px;color:#5df0b4}.wp span b{color:#fff}.wp span::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#0c130f}.wp:hover,.wp:focus{z-index:999!important}.wp:focus-visible span{outline:3px solid var(--ok)}
+.cs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}.cs button{width:100%;height:100%;display:flex;flex-direction:column;text-align:start;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}.cs button:hover{border-color:var(--ok)}.cs img:not(.fg){width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--soft)}.nop{width:100%;aspect-ratio:16/9;background:var(--soft);display:grid;place-items:center}.nop .fg{width:72px;height:54px}
+.wtx{display:block;padding:12px 14px 14px}.wtx>b{display:block;font-size:18px;line-height:1.3}.wtx small{color:var(--mute);font-size:14px}.wln{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:15px}.wln em{font-style:normal;font-weight:700;color:var(--okt)}.wfr{display:block;margin-top:6px;font-weight:700;line-height:1.6}
+.wp1{max-width:1500px;margin:auto}.wh{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:22px;padding:18px 22px;align-items:center}.wh:not(:has(.cv)){grid-template-columns:1fr}.cv{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--soft)}.ht h2{font-size:28px;line-height:1.2}.ht>p{margin-top:6px!important}.lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.lk a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}.lk a:hover{border-color:var(--ok)}
+.w2{display:grid;grid-template-columns:390px minmax(0,1fr);gap:26px;padding:6px 22px 0;align-items:start}.wg h3,#wcard h3{font-size:17px;margin:20px 0 4px!important}#world summary{font-size:18px;font-weight:700;min-height:44px;cursor:pointer;display:list-item;padding-top:8px}
+#world dl{display:grid;grid-template-columns:auto 1fr;gap:0 16px;margin:8px 0}#world dt,#world dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}#world dt{color:var(--mute)}#world dt:empty{border-top-color:transparent}.nt{padding:6px 0}#world .warn{color:var(--not);font-weight:700;margin:8px 0}#world .src{font-size:14px;color:var(--mute);direction:ltr;text-align:left;unicode-bidi:plaintext}
+#wq{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px}#wlist{list-style:none;margin:0;padding:0}#wlist button{width:100%;min-height:60px;display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px}#wlist button:hover{background:var(--soft)}#wlist small{font-size:14px;color:var(--mute);grid-column:1/-1}#wlist .id{justify-self:start;overflow-wrap:anywhere}.pz{text-align:end;line-height:1.45}#wmore{justify-items:center}#wclr{color:var(--okt)}
+#wcard{scroll-margin-top:14px}html[dir=rtl] #wcard h2{text-align:left}#wcard h2{font-size:30px;line-height:1.15;overflow-wrap:anywhere}#wcard .st{display:inline-block;margin:8px 0 2px;padding:2px 12px;border-radius:6px;font-weight:700;background:var(--ok);color:#06281b}#wcard .pr{font-size:24px;font-weight:700;line-height:1.4;margin-top:6px}#wcard .fx{margin:10px 0 0}#wcard .act{display:flex;gap:10px;margin-top:12px}#wcard .act button{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}#wcard .act .go{background:var(--head);color:#fff;border:0;font-weight:700}#wcard pre{white-space:pre-wrap;font:inherit;background:var(--soft);padding:12px;border-radius:10px;text-align:left}
+#world .of{background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0}#world .big{font-size:18px;font-weight:700;margin-top:2px}#world .sm{font-size:14px;color:var(--mute);margin-top:2px}
+#wfl h4{font-size:16px;margin:16px 0 6px!important}#wfl .fl{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);align-items:start}#wfl .fl>b{font-size:14px;padding-top:9px;overflow-wrap:anywhere}#wfl .fl div{display:flex;flex-wrap:wrap;gap:5px}#wfl button{min-height:38px;min-width:50px;padding:0 8px;border:2px solid transparent;border-radius:6px;font-size:14px;font-weight:500;direction:ltr;background:var(--b);color:var(--c)}#wfl button.x{opacity:.16}#wfl button.on{border-color:#ffd600;outline:2px solid #000}
+@media(max-width:899px){.w2{grid-template-columns:1fr;gap:16px}.w2.one .wg{display:none}.wh{grid-template-columns:1fr}}
+@media(max-width:760px){header .sheet{position:relative;gap:0;margin-inline-start:auto}header .sheet span{position:absolute;inset:4px 0 auto;z-index:1;color:#06281b;font-size:11.5px;font-weight:700;line-height:1.2;pointer-events:none}header .sheet label{min-height:46px;padding:17px 9px 3px;font-size:13px;line-height:1.3}header{gap:6px 8px}#em button,#wct button{padding:0 9px;font-size:15px}#cty{padding:0 8px;gap:6px;min-height:46px;font-size:15px}#ctys{grid-template-columns:1fr 1fr;padding:6px}#ctys button{padding:6px;gap:8px}#ctys small{display:none}#ctys .fg{width:28px;height:21px}body.world #wct,body:not(.world) #em{order:4;flex:1 1 100%}#wct button,#em button{flex:1;padding:0 10px}.wo{padding:14px}.wo h2{font-size:22px}#wm{height:230px}.wh{padding:0 0 12px;gap:12px}.cv{border-radius:0}.ht{padding:0 14px}.wh:not(:has(.cv)){padding-top:14px}.w2{padding:4px 14px 0}.lk a{padding:0 13px}#wfl .fl{grid-template-columns:78px 1fr}}
+</style>
+<section id="world" hidden><div id="wb"></div></section>
 
 <style>
 #map{grid-area:m;direction:ltr;background:#26332b;position:relative;z-index:0}
@@ -1128,10 +1154,11 @@ function show(){close();setup();render()}
 
 // ---- new sheets
 const lib=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('lib'));document.head.append(s)});
-function note(html){$('note').innerHTML=html+'<button class="txt" id="hide">Hide</button>';$('note').hidden=false;$('hide').onclick=()=>$('note').hidden=true;document.querySelector('aside').scrollTop=0}
+function note(html){$('note').innerHTML=html+'<button class="txt" id="hide">Hide</button>';$('note').hidden=false;$('hide').onclick=()=>$('note').hidden=true;document.querySelector('aside').scrollTop=0;$('world').scrollTop=0}
 // ---- publish data.json to the GitHub Pages repository this site is served from
 const REPO=/\.github\.io$/.test(location.hostname)&&location.pathname.split('/')[1]?location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]:'';
 const pubBox=()=>`<div class="pub"><p>Only you can see this update until you publish it.</p><button class="go" id="pub">Publish for everyone</button><form id="keyf" hidden><label for="key">GitHub publishing key (entered once on this device)</label><input id="key" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_..."><button class="go">Save and publish</button></form><p id="pubm" role="status"></p></div>`;
+let pend=[];
 async function publish(key,name='data.json',body=data){
   const u='https://api.github.com/repos/'+REPO+'/contents/',H={Authorization:'Bearer '+key,Accept:'application/vnd.github+json'};
   const by=new TextEncoder().encode(JSON.stringify(body));let s='';for(let i=0;i<by.length;i+=32768)s+=String.fromCharCode(...by.subarray(i,i+32768));const content=btoa(s);
@@ -1140,7 +1167,7 @@ async function publish(key,name='data.json',body=data){
 }
 function pubWire(){
   if(!$('pub'))return;const say=(t,bad)=>{$('pubm').textContent=t;$('pubm').className=bad?'warn':''},ask=()=>{$('keyf').hidden=false;$('pub').hidden=true;$('key').focus()};
-  const go=async key=>{$('pub').disabled=true;say('Publishing…');try{await publish(key);save('gh-key',key);save('pub-at',Date.now());document.querySelector('.pub p').hidden=true;$('keyf').hidden=true;$('pub').hidden=true;say('Published. Everyone will see it within a few minutes.')}
+  const go=async key=>{$('pub').disabled=true;say('Publishing…');try{for(const[n,b]of pend.length?pend:[['data.json',data]])await publish(key,n,b);pend=[];save('gh-key',key);save('pub-at',Date.now());document.querySelector('.pub p').hidden=true;$('keyf').hidden=true;$('pub').hidden=true;say('Published. Everyone will see it within a few minutes.')}
     catch(e){if(e===401||e===403||e===404){try{localStorage.removeItem('gh-key')}catch{}ask();say(e===401?'The key is wrong or has expired. Create a new key and paste it here.':'The key has no access to the repository. Contents must be set to Read and write.',1)}else say('Publishing failed. Check your connection and try again.',1)}
     if($('pub'))$('pub').disabled=false};
   $('pub').onclick=()=>{const k=load('gh-key');k?go(k):ask()};$('keyf').onsubmit=e=>{e.preventDefault();const k=$('key').value.trim();k?go(k):say('Paste the key first.',1)};
@@ -1151,8 +1178,8 @@ async function push(k){const b=data[k];b.at=b.at||Date.now();save('s2-'+k,b);if(
 $('file').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;note('<p>Reading '+(fs.length>1?fs.length+' sheets':'the sheet')+'…</p>');
   try{if(!window.XLSX)await lib('xlsx.js')}catch{note('<p>The Excel reader did not load. Check your connection and try again.</p>');return}
-  const old={...data};let h='',done=[];const best={};
-  for(const f of fs){let b;try{b=Avail.book(XLSX,await f.arrayBuffer())}catch{b=null}
+  await wReady;const old={...data};let h='',done=[],wt=[];const best={};
+  for(const f of fs){let b,bf=await f.arrayBuffer();try{const t=window.World&&World.take(XLSX,bf,f.name,Avail.sheetDate(f.name));if(t){wt.push(t);continue}}catch{}try{b=Avail.book(XLSX,bf)}catch{b=null}
     if(!b||!b.kind||!Object.values(b.sheets).some(s=>s.u.length)){h+=`<p><b>${esc(f.name)}</b>: not recognised, so nothing was changed.</p>`;continue}
     b.date=Avail.sheetDate(f.name);b.mod=f.lastModified;const o=best[b.kind];if(!o||b.date>o.date||b.date===o.date&&b.mod>=o.mod)best[b.kind]=b}
   for(const k in KIND){const b=best[k],was=data[k];if(!b)continue;
@@ -1161,10 +1188,11 @@ $('file').onchange=async e=>{
     const x=flat(was),y=flat(data[k]),g=Object.keys(x).filter(i=>!(i in y)),nw=Object.keys(y).filter(i=>!(i in x)),pr=Object.keys(y).filter(i=>i in x&&x[i]!==y[i]),l=(t,a)=>a.length?`<p>${t}: ${a.length}</p><div class="ids">${esc(a.slice(0,80).map(i=>i.slice(i.indexOf('|')+1)).join(', '))}${a.length>80?' …':''}</div>`:'';
     h+=`<p><b>${KIND[k]}</b> ${num(dmy(b.date)||'')}</p>`+(g.length>40&&g.length>Object.keys(x).length*.3?'<p class="warn">Many units were removed at once. Check the sheet before you publish.</p>':'')+(l('Removed from the sheet',g)+l('Newly added',nw)+l('Price changed',pr)||'<p>No changes.</p>');
   }
+  pend=done.length?[['data.json',data]]:[];if(wt.length){const m=await World.merge(wt);h=m.html+h;pend.push(...m.files)}const wd=wt.length&&pend.length>(done.length?1:0);
   const miss=Object.keys(KIND).filter(k=>!done.includes(k));
   if(done.length)h=`<p><b>${done.length} of ${Object.keys(KIND).length} sheets updated.</b>${miss.length?' Still on the previous version: '+miss.map(k=>KIND[k]).join('; ')+'.':''}</p>`+h;
-  if(done.length){prev=old;menu();show();if(!plans[p])draw();if(mode==='map')map3(false);let all=true;for(const k of done)all=await push(k)&&all;if(!all&&!REPO)h+='<p>Saved on this device only.</p>';if(REPO)h=pubBox()+h;h+='<button class="txt" id="undo" style="margin-inline-end:18px">Restore the previous sheets</button>'}
-  note(h);pubWire();if($('undo'))$('undo').onclick=async()=>{for(const k of done){data[k]={...prev[k],at:Date.now()};await push(k)}menu();show();if(!plans[p])draw();if(mode==='map')map3(false);note('<p>The previous sheets were restored.</p>'+(REPO?pubBox():''));pubWire()};
+  if(done.length||wd){prev=old;if(done.length){menu();show();if(!plans[p])draw();if(mode==='map')map3(false)}let all=true;for(const k of done)all=await push(k)&&all;if(!all&&!REPO)h+='<p>Saved on this device only.</p>';if(REPO)h=pubBox()+h;h+='<button class="txt" id="undo" style="margin-inline-end:18px">Restore the previous sheets</button>'}
+  note(h);pubWire();if($('undo'))$('undo').onclick=async()=>{for(const k of done){data[k]={...prev[k],at:Date.now()};await push(k)}pend=[...(done.length?[['data.json',data]]:[]),...(wd?await World.undo():[])];if(done.length){menu();show();if(!plans[p])draw();if(mode==='map')map3(false)}note('<p>The previous sheets were restored.</p>'+(REPO?pubBox():''));pubWire()};
 };
 
 // ---- 3D project map: every building stands at its real size, built from the floor plans
@@ -1367,6 +1395,8 @@ $('r3b').onclick=()=>shut();$('r3a').onclick=e=>{const v=e.currentTarget.getAttr
 $('to3').onclick=()=>{const g=geoP.find(g=>g.parts.some(q=>q.key===p));foc=g||null;map3()};
 for(const b of $('em').children)b.onclick=()=>{em=b.dataset.e;foc=null;edit=null;mode='map';menu();map3()};
 new ResizeObserver(()=>map&&map.invalidateSize()).observe($('map'));
+// the international part lives in its own file, written in TypeScript (ts/world.ts)
+const wReady=lib('world.js?v=6461f134').then(()=>World.start({esc,load,save,date:dmy,sat:SAT,pend:f=>{pend=[...pend.filter(x=>!f.some(y=>y[0]===x[0])),...f];if(REPO){note(pubBox());pubWire()}},back:()=>{if(map)map.invalidateSize();if(m3)m3.resize()}})).catch(e=>{window.werr=String(e&&e.stack||e)});
 const newer=(a,b)=>!!(a&&a.sheets&&(!b||(a.at||0)>(b.at||0)&&(!b.date||!a.date||a.date>=b.date||!!b.at)));
 (async()=>{
   try{
