@@ -741,6 +741,7 @@ aside{grid-area:p;overflow-y:auto;border-inline-start:1px solid var(--line);padd
 #list button{width:100%;min-height:60px;display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px}
 #list button:hover{background:var(--soft)}#list b{font-size:16px}#list small{font-size:14px;color:var(--mute);grid-column:1/-1}
 #list .id{justify-self:start}
+.fx{margin:10px 0 0;font-size:16px}.fx>span{color:var(--mute)}
 #note{background:var(--soft);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:15px}#note p{margin:0 0 4px}
 #note .ids{direction:ltr;text-align:left;font-size:14px;max-height:120px;overflow:auto}
 #card h2{margin:0;font-size:32px;line-height:1.1;direction:ltr;text-align:left}
@@ -920,7 +921,33 @@ aside{grid-area:p;overflow-y:auto;border-inline-start:1px solid var(--line);padd
     if (twice) { out.investorOk = out.normalOk = null; }
     return out;
   }
-  root.Policy = { date: '25/11/2026', offers, policyOf };
+  // Facts of a unit's project (handover, area, fees), also for management units, which have no payment plans of their own here.
+  // [name, area, handover, parking, registration, service charge]; a string instead of the area points at a project above
+  const V = (n, ho, th) => [n, 'DIP, Dubai', ho, th ? 0 : 40000, DLD, th ? TH : RES], DL = 'Dubailand', MS = 'Masdar City, Abu Dhabi', YW = 'Yas West, Abu Dhabi', MY = 'Al Maryah Island, Abu Dhabi', RD = 'Ready';
+  const F = [[/fujairah tower a/i, 'ocA'], [/oceana/i, 'ocB'], [/taormina 2/i, 't2'], [/wadi/i, 'wadi'], [/sensi/i, 'sensi'], [/baia/i, 'baia'], [/brabus/i, 'brabus'], [/district/i, 'district'], [/selina/i, 'selina'], [/reportage tower/i, 'rtower'], [/alba/i, 'alba'], [/marlin 2/i, 'marlin2'],
+    [/marlin 1/i, 'Al Reem Island, Abu Dhabi', 'Q4 2027', 50000, AG, RES], [/^(al maryah )?vista 1/i, MY, RD, 40000, AG, RES], [/^(al maryah )?vista 2/i, MY, 'Q4 2026', 40000, AG, RES], [/^vista 3/i, 'Al Reem Island, Abu Dhabi', 'Q4 2027', 40000, AG, RES],
+    [/royal park/i, MS, 'Q4 2027', 40000, A1, RES], [/perla 3/i, YW, 'Q2 2027', 40000, A1, RES], [/perla 2$/i, YW, 'Q4 2026', 40000, A1, RES], [/perla 1$/i, YW, 'Q4 2028', 40000, A1, RES], [/plaza 2/i, MS, 'Q2 2027', 40000, A1, RES], [/^plaza/i, MS, 'Q4 2026', 40000, A1, RES],
+    [/diva/i, 'Yas Island, Abu Dhabi', 'Q4 2026', 40000, A1, RES], [/al raha loft/i, 'Al Raha, Abu Dhabi', RD, 40000, A1, '15 to 18'], [/oasis|gate/i, MS, RD, 40000, A1, '15 to 18'],
+    [/rukan loft/i, DL, RD, 40000, DLD, '3 to 5'], [/rukan/i, DL, RD, 40000, DLD, '13 to 15'], [/alexis/i, 'Downtown Jebel Ali, Dubai', RD, 40000, DLD, '13 to 15'], [/bianca/i, DL, 'Q4 2026', 0, DLD, TH], [/r-? ?village/i, DL, 'Q4 2027', 0, DLD, TH]];
+  for (const [n, ho] of [['1', 'Q2 2026'], ['2', 'Q4 2026'], ['3', 'Q4 2027'], ['4', 'Q2 2028'], ['5', 'Q4 2028'], ['6', 'Q4 2028'], ['7', 'Q4 2028'], ['8', 'Q2 2029'], ['9', 'Q2 2029'], ['10', 'Q4 2028']]) F.push(V(RegExp('^verdana ' + n + ' th|^verdana th ' + n + '$|^verdana ' + n + '\\|v[a-j]\\d', 'i'), ho, 1), V(RegExp('^verdana ' + n + '( res|\\||$)', 'i'), ho));
+  function facts(kind, u) {
+    const at = u.id.indexOf(' | '), g = u.g || (at > 0 ? u.id.slice(0, at) : ''), id = u.id.slice(at < 0 ? 0 : at + 3), pa = /^PA\d/.test(id) ? 'PERLA 1' : /^PB\d/.test(id) ? 'PERLA 2' : '';
+    let name = pa || (kind === 'mgmt' ? g || u.sheet : u.sheet), r = null;
+    // this workbook sheet mixes projects: rows without a name are The District (its floors 18 and up, or the ground floor numbers)
+    if (/^district-perla/i.test(name)) name = u.floor >= 18 || /^\d{1,2}$/.test(id) ? 'THE DISTRICT' : '';
+    name = name.trim();
+    const p = !pa && kind !== 'mgmt' && policyOf(kind, u.sheet);
+    if (p && p.ho) r = p; else if (kind === 'brabus') r = P.brabus; else if (name) { const f = F.find(x => x[0].test(/^verdana \d+$/i.test(name) ? name + '|' + id : name)); if (f) r = f.length === 2 ? P[f[1]] : { where: f[1], ho: f[2], book: 20000, park: f[3], reg: f[4], sc: f[5] } }
+    if (!r) return null;
+    // what the sheet says above the unit wins over the policy
+    const o = { where: r.where, ho: r.ho, book: r.book, park: r.park, reg: r.reg, sc: r.sc, gcc: r.gcc, min: false, nopark: false, parkHo: 0 }, n = u.note || '', num = s => +s.replace(/[^\d]/g, '');
+    let m = /booking fee\s*-?\s*minimum\s*(\d+)\s*k/i.exec(n); if (m) { o.book = m[1] * 1000; o.min = true } else if (m = /aed\s*([\d,]+)\s*booking fee|booking fee\s*-?\s*aed\s*([\d,]+)/i.exec(n)) o.book = num(m[1] || m[2]);
+    m = /parking amount on handover\s*-?\s*(?:aed)?\s*([\d,]+)/i.exec(n); if (m) o.parkHo = num(m[1]);
+    m = /parking(?: price| amount during construction)?\s*[:\-]?\s*(?:aed)?\s*([\d,]{5,})/i.exec(n); if (m) o.park = num(m[1]);
+    if (/without parking/i.test(n)) { o.nopark = true; o.park = 0 }
+    return o;
+  }
+  root.Policy = { date: '25/11/2026', offers, policyOf, facts };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -946,7 +973,7 @@ const title=(k,t)=>k==='wadi'?'The Wadi '+t.replace(/tower /i,''):k==='brabus'?'
 const nameOf=k=>{if(OWN[k])return OWN[k];const m=mapOf(k);if(m)return m[1];const[a,b]=split(k);return title(a,b)};
 const kindOf=k=>(mapOf(k)||[])[2]||split(k)[0];
 const live=a=>({id:a[0],beds:a[1],type:a[2],sub:a[3],view:a[4],pos:a[5],floor:a[6],int:a[7],ext:a[8],total:a[9],plot:a[10],price:a[11],nets:a[13]});
-function read(d,k){const m=mapOf(k),kd=kindOf(k),out={},b=d[kd];if(!b)return out;for(const t in b.sheets)if(OWN[k]||(m?m[3].test(t):t===split(k)[1]))for(const a of b.sheets[t].u){if(OWN[k]&&!isOwn(k,t,a[0]))continue;const u=live(a);u.sheet=t;u.note=b.sheets[t].p[a[12]]||'';u.cost=u.price||Math.min(...u.nets.map(n=>n[1]),Infinity);if(u.cost===Infinity)u.cost=0;u.of=Policy.offers(kd,u);out[u.id]=u}return out}
+function read(d,k){const m=mapOf(k),kd=kindOf(k),out={},b=d[kd];if(!b)return out;for(const t in b.sheets)if(OWN[k]||(m?m[3].test(t):t===split(k)[1]))for(const a of b.sheets[t].u){if(OWN[k]&&!isOwn(k,t,a[0]))continue;const u=live(a);u.sheet=t;u.note=b.sheets[t].p[a[12]]||'';u.cost=u.price||Math.min(...u.nets.map(n=>n[1]),Infinity);if(u.cost===Infinity)u.cost=0;u.of=Policy.offers(kd,u);u.fx=Policy.facts(kd,u);out[u.id]=u}return out}
 const FID=(f,n)=>n.replace('*',f),FL={0:'Ground',P:'Podium'},fname=(f,p)=>f==='0'&&p==='fujairah:TOWER A'?'Mezzanine':FL[f]||'Floor '+f;let where={};
 // what is drawn now: the master plan, or one floor of a tower
 const geo=()=>geoOf(p,fl),geoOf=(p,fl)=>{if(plans[p])return plans[p];const P=fps[p];if(!P||fl===null)return null;const vi=new Map(P.floors).get(fl),v=P.views[vi],k=pack(P.pack);return{w:v.w,h:v.h,src:k&&k[vi],floor:1,units:Object.entries(v.u).map(([n,q])=>{const X=q.map(c=>c[0]),Y=q.map(c=>c[1]);return[FID(fl,n),(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2,q,n.replace(/.* \| /,'').replace(/.*\*|.*-/,'').replace(/^1(\d\d)$/,'$1')]})}};
@@ -1038,7 +1065,7 @@ const BED=u=>u.beds==='R'?esc(u.type):u.beds==='0'?'Studio':u.beds==='1'?'1 bedr
 function render(){
   let {av,sold}=hits();shown=new Set(av);const one=fps[p]&&fl!==null&&!val('q').trim();if(one)av=av.filter(id=>floorOf(id)===fl);
   $('n').textContent=av.length+' available'+(one?' on '+fname(fl).toLowerCase():'')+(sold.length?', '+sold.length+' sold':'');
-  $('list').innerHTML=av.map(id=>{const u=units[id];return`<li><button data-id="${esc(id)}"><b class="num id">${esc(id)}</b><b>${u.cost?num(fmt(u.cost)):'Price not stated'}</b><small>${[BED(u),u.view&&num(u.view),POS[u.pos],u.total&&num(fmt(u.total))+' sq ft'].filter(Boolean).join(', ')}</small></button></li>`}).join('')
+  $('list').innerHTML=av.map(id=>{const u=units[id];return`<li><button data-id="${esc(id)}"><b class="num id">${esc(id)}</b><b>${u.cost?num(fmt(u.cost)):'Price not stated'}</b><small>${[BED(u),u.view&&num(u.view),POS[u.pos],u.total&&num(fmt(u.total))+' sq ft',u.fx&&'Handover '+num(u.fx.ho)].filter(Boolean).join(', ')}</small></button></li>`}).join('')
     +sold.slice(0,60).map(id=>`<li><button data-id="${esc(id)}"><b class="num id">${esc(id)}</b><b style="color:var(--not)">Sold</b></button></li>`).join('')
     ||'<li style="padding:18px 0">No available units match these filters. Clear the filters or choose another project.</li>';
   if(fps[p])strip();geo()?paint():mark();save('f-v2',{p,...Object.fromEntries(F.map(i=>[i,val(i)]))});
@@ -1054,7 +1081,7 @@ function setup(){
 }
 function text(u){
   const n=nameOf(p),i=u.of.investorOk!==false&&u.of.investor&&u.price?u.of.investor[0]:null;
-  return[(kindOf(p)==='mgmt'&&u.id.includes(' | ')?u.id.replace(' | ',' - '):(kindOf(p)==='mgmt'?n.replace(/ *- *PROJECT UNITS/,''):n)+' - '+u.id),u.beds==='R'?u.type:u.beds==='0'?'Studio':u.beds?u.beds+(u.beds==='1'?' Bedroom':' Bedrooms')+({c:' (corner)',m:' (middle)'}[u.pos]||''):u.type,typeof u.floor==='number'?'Floor: '+(u.floor||'Ground'):'',u.view&&'View: '+u.view,u.total&&'Total area: '+fmt(u.total)+' sq.ft',u.plot&&'Plot: '+fmt(u.plot)+' sq.ft',u.price&&'Original price: AED '+fmt(u.price),i&&'Cash offer: '+i.d+'% discount, AED '+fmt(u.price*(1-i.d/100))+(i.m?' (full payment within '+i.m+' months)':''),!u.price&&u.nets.length&&u.nets.map(x=>'Price: AED '+fmt(x[1])+(x[0]?' ('+x[0].toLowerCase()+')':'')).join('\n')].filter(Boolean).join('\n');
+  return[(kindOf(p)==='mgmt'&&u.id.includes(' | ')?u.id.replace(' | ',' - '):(kindOf(p)==='mgmt'?n.replace(/ *- *PROJECT UNITS/,''):n)+' - '+u.id),u.beds==='R'?u.type:u.beds==='0'?'Studio':u.beds?u.beds+(u.beds==='1'?' Bedroom':' Bedrooms')+({c:' (corner)',m:' (middle)'}[u.pos]||''):u.type,typeof u.floor==='number'?'Floor: '+(u.floor||'Ground'):'',u.view&&'View: '+u.view,u.total&&'Total area: '+fmt(u.total)+' sq.ft',u.plot&&'Plot: '+fmt(u.plot)+' sq.ft',u.fx&&'Handover: '+(u.fx.ho==='Ready'?'Ready':u.fx.ho),u.price&&'Original price: AED '+fmt(u.price),i&&'Cash offer: '+i.d+'% discount, AED '+fmt(u.price*(1-i.d/100))+(i.m?' (full payment within '+i.m+' months)':''),!u.price&&u.nets.length&&u.nets.map(x=>'Price: AED '+fmt(x[1])+(x[0]?' ('+x[0].toLowerCase()+')':'')).join('\n')].filter(Boolean).join('\n');
 }
 function offer(u){
   const o=u.of,P=o.pol;let h='';
@@ -1066,15 +1093,15 @@ function offer(u){
   if(o.monthly.length&&u.price)h+=`<h3>Instalments</h3><table><thead><tr><th>Down payment</th><th>Discount</th><th>Price</th><th>Monthly</th></tr></thead><tbody>${o.monthly.map(([d,c,m])=>{const t=u.price*(1-c/100);return`<tr><td>${d}%<br>${num(fmt(t*d/100))}</td><td>${c}%</td><td><b>${num(fmt(t))}</b></td><td>${m}%<br>${num(fmt(t*m/100))}</td></tr>`}).join('')}</tbody></table>`;
   else if(o.normalOk===false&&!u.nets.length)h+='<p>Instalments are not available on this unit.</p>';
   if(o.handover.length&&u.price)h+=`<h3>Balance on handover</h3><table><thead><tr><th>Plan</th><th>Discount</th><th>Price</th></tr></thead><tbody>${o.handover.map(([t,d,c])=>`<tr><td>${t}</td><td>${c}%</td><td><b>${num(fmt(u.price*(1-c/100)))}</b></td></tr>`).join('')}</tbody></table>`;
-  if(P)h+=`<h3>Fees and handover</h3>${P.gcc?'<p class="warn">Fujairah is for GCC nationals only.</p>':''}<dl>${[['Handover',P.ho&&num(P.ho)],['Location',P.where],['Booking fee','AED '+num(fmt(P.book))],['Parking',P.park?'AED '+num(fmt(P.park)):''],['Registration',num(P.reg.replace('+ ','+ AED '))],['Service charge',P.sc&&'AED '+P.sc+' per sq ft']].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
+  const K=u.fx;if(K)h+=`<h3>Fees and handover</h3>${K.gcc?'<p class="warn">Fujairah is for GCC nationals only.</p>':''}<dl>${[['Handover',num(K.ho)],['Area',K.where],['Booking fee','AED '+num(fmt(K.book))+(K.min?' minimum':'')],['Parking',K.nopark?'Sold without parking':K.park?'AED '+num(fmt(K.park))+(K.parkHo?' during construction, AED '+num(fmt(K.parkHo))+' on handover':''):'No price in the policy'],['Registration',num(K.reg.replace('+ ','+ AED '))],['Service charge',K.sc?'AED '+K.sc+' per sq ft':'Not in the policy']].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
   if(u.note)h+=`<h3>Notes in the sheet</h3><p class="src">${esc(u.note.replace(/ \|\| /g,' / '))}</p>`;
-  return h+(P?`<p style="font-size:14px;color:var(--mute)">Discounts follow the policy dated ${num(Policy.date)}. Where the sheet states a different condition, the sheet is used.</p>`:'');
+  return h+(!P&&K?`<p style="font-size:14px;color:var(--mute)">Handover and fees follow the policy dated ${num(Policy.date)}.</p>`:P?`<p style="font-size:14px;color:var(--mute)">Discounts follow the policy dated ${num(Policy.date)}. Where the sheet states a different condition, the sheet is used.</p>`:'');
 }
 function pick(id,fly=true){
   if(fps[p]&&(fl!==null||fly)){const f=floorOf(id);if(f!==null&&f!==fl){fl=f;draw();render();const o=$('fs').querySelector('.on');o&&o.scrollIntoView({block:'nearest',inline:'center'})}}
   const g=geo(),u=units[id],m=g&&g.units.find(x=>x[0]===id);sel=id;
   const row=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'',ar=n=>n?num(fmt(n))+' sq ft':'';
-  $('card').innerHTML=`<h2>${esc(id)}</h2>`+(u?`<span class="st">Available</span>${u.mg?'<p class="warn">This is a management unit. Its terms differ from the rest of the project.</p>':''}${u.price?`<p class="pr">AED ${num(fmt(u.price))}</p><p style="margin:0;color:var(--mute)">Original price</p>`:''}<div class="act"><button class="go" id="copy">Copy for client</button><button id="back">Back to list</button></div><div class="act of2" id="of2"></div><div id="ofr"></div>${offer(u)}<h3>Unit details</h3><dl>${row('Type',num(u.type+(u.sub?' / '+u.sub:'')))+row('Floor',u.floor===0?'Ground':u.floor!==''&&num(u.floor))+row('Position',POS[u.pos])+row('View',u.view&&num(u.view))+row('Total area',ar(u.total))+row('Internal',ar(u.int))+row('External',ar(u.ext))+row('Plot',ar(u.plot))+row('Price per sq ft',u.price&&u.total?'AED '+num(fmt(u.price/u.total)):'')}</dl>`
+  $('card').innerHTML=`<h2>${esc(id)}</h2>`+(u?`<span class="st">Available</span>${u.mg?'<p class="warn">This is a management unit. Its terms differ from the rest of the project.</p>':''}${u.price?`<p class="pr">AED ${num(fmt(u.price))}</p><p style="margin:0;color:var(--mute)">Original price</p>`:''}${u.fx?`<p class="fx"><b>Handover ${num(u.fx.ho)}</b> <span>${u.fx.where}</span></p>`:''}<div class="act"><button class="go" id="copy">Copy for client</button><button id="back">Back to list</button></div><div class="act of2" id="of2"></div><div id="ofr"></div>${offer(u)}<h3>Unit details</h3><dl>${row('Type',num(u.type+(u.sub?' / '+u.sub:'')))+row('Floor',u.floor===0?'Ground':u.floor!==''&&num(u.floor))+row('Position',POS[u.pos])+row('View',u.view?num(u.view):'Not in the sheet')+row('Handover',u.fx&&num(u.fx.ho))+row('Total area',ar(u.total))+row('Internal',ar(u.int))+row('External',ar(u.ext))+row('Plot',ar(u.plot))+row('Price per sq ft',u.price&&u.total?'AED '+num(fmt(u.price/u.total)):'')}</dl>`
    :`<span class="st s">Sold</span><p>This unit is not in the ${num(dmy((data[kindOf(p)]||{}).date))} sheet. It may be reserved or on hold, so confirm with the developer.</p><div class="act"><button id="back">Back to list</button></div>`);
   $('card').hidden=false;$('find').hidden=true;document.querySelector('aside').scrollTop=0;$('back').onclick=close;
   if(u)offers2(u);
