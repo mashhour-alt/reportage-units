@@ -64,6 +64,7 @@ const img=(src,cors)=>new Promise((r,j)=>{const i=new Image();if(cors)i.crossOri
 const BLD=[[/verso/,'VERSO'],[/epoque/,'EPOQUE'],[/marlin 3/,'ICON'],[/sila/,'SILA'],[/sensi/,'SENSI'],[/baia/,'BAIA'],[/hills/,'HILLS'],[/khalifa/,'KHALIFA'],[/taormina/,'TAORMINA'],[/^verdana 3([klmno]) (res|th)/,0],[/3[uv] th/,'VUV'],[/6[wxy] th/,'V6TH'],[/4z th/,'VZTH'],[/4z res/,'VZ'],[/verdana 6 res/,'V6'],[/verdana 8 th/,'V8TH'],[/^verdana 1$/,'VERDANA1'],[/district/,'DIST'],[/alba/,'ALBA'],[/reportage tower/,'RTOWER'],[/selina/,'SELINA'],[/vista 3/,'VISTA3'],[/vista 1$/,'VISTA1'],[/rukan/,'RUKAN'],[/oasis 2/,'OASIS2'],[/^gate$/,'GATE'],[/royal park/,'ROYAL'],[/perla 3/,'PERLA3'],[/perla [12]/,'PERLA'],[/marlin 2/,'MARLIN2'],[/verdana 8 res/,'V8'],[/fujairah tower a|^fujairah: tower a/,'OCA'],[/oceana|^fujairah: tower b/,'OCB'],[/brabus/,'BRABUS']];
 const BAIAT={'AR-108':'4B|A','AR-115':'4B|B','AR-121':'4B|E','AR-138':'4B|F','AR-003':'3B|B'}; // sheet leaves the type out; matched on both areas
 function layKey(u,kind){
+ if(kind==='w')return'';
  const id=u.id.replace(/^.* \| /,''),g=(u.g||(u.id.includes(' | ')?u.id.split(' | ')[0]:'')||u.sheet||'').toLowerCase().trim(),w=(kind==='brabus'||kind==='fujairah'?kind+': ':'')+g;
  let b=kind==='wadi'?u.sheet:/wadi/.test(g)?id.slice(0,2):'';if(!b){const r=BLD.find(r=>r[0].test(w));if(!r)return'';b=r[1]||'V'+r[0].exec(w)[1].toUpperCase()}
  if(b==='BAIA'&&BAIAT[id])return'BAIA|'+BAIAT[id];
@@ -91,8 +92,8 @@ async function spot(u){
 async function plan(x){
  if(!(x.now()===x.p&&x.geo()&&x.geo().units.some(q=>q[0]===x.u.id))){const a=x.alt&&x.alt(x.u)||await spot(x.u);if(!a)return null;x={...x,...a}}
  const p=x.p,here=()=>x.now()===p,g0=here()&&x.geo();if(!g0||!g0.units.some(q=>q[0]===x.u.id))return null;
- try{const pk=await until(()=>x.pack(g0.floor?x.packOf():p),12000),g=here()?x.geo():null,m=g&&g.units.find(q=>q[0]===x.u.id);if(!m||g.floor&&!g.src)return null;
-  const i=await img(g.src||p+'.jpg'),q=x.corners(m,g).map(([a,b])=>[b,-a]),s=i.naturalWidth/g.w,un=x.u.id;
+ try{const pk=await until(()=>x.pack(g0.floor?x.packOf():x.file||p),12000),g=here()?x.geo():null,m=g&&g.units.find(q=>q[0]===x.u.id);if(!m||g.floor&&!g.src)return null;
+  const i=await img(g.src||(x.file||p)+'.jpg'),q=x.corners(m,g).map(([a,b])=>[b,-a]),s=i.naturalWidth/g.w,un=x.u.id;
   const cut=async(X,Y,w,h,big,bare)=>{const k=big/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const o=c.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,c.width,c.height);o.imageSmoothingQuality='high';o.drawImage(i,X*s,Y*s,w*s,h*s,0,0,c.width,c.height);
    if(g.tile&&pk&&k>s*1.05){const t=g.tile,J=[];for(let b=Math.floor(Y/t);b*t<Y+h;b++)for(let a=Math.floor(X/t);a*t<X+w;a++)if(pk[a+'-'+b])J.push(img(pk[a+'-'+b]).then(z=>o.drawImage(z,(a*t-X)*k,(b*t-Y)*k,Math.min(t,g.w-a*t)*k,Math.min(t,g.h-b*t)*k)).catch(()=>{}));await Promise.all(J)}
    if(bare)return c;const e=c.width/1000;o.beginPath();q.forEach(([a,b],n)=>o[n?'lineTo':'moveTo']((a-X)*k,(b-Y)*k));o.closePath();o.fillStyle='rgba(226,0,26,.28)';o.fill();o.lineJoin='round';o.strokeStyle='#e2001a';o.lineWidth=4*e;o.stroke();
