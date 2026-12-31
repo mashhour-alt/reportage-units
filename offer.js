@@ -149,4 +149,4 @@ function open(x,box){
  $('go').onclick=()=>{if(file)navigator.share({files:[file]}).catch(()=>{})};$('bk').onclick=()=>{run++;box.replaceChildren()};make();box.scrollIntoView({block:'start',behavior:'auto'})}
 // what can be offered on this unit; an offer needs the company's own fees, and a payment plan needs its handover date
 const can=(u,kind)=>{const c=company(u,kind);return{sales:!!(c&&c.ho&&choices(u,'sales').length),cash:!!(c&&choices(u,'cash').length)}};
-return{plan,layKey,LAY,open,choices,sums,company,can,build,money}})();
+return{kit:{wide,clean,show,pdf,img,LOGO,money,PT},plan,layKey,LAY,open,choices,sums,company,can,build,money}})();
