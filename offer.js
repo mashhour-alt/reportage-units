@@ -17,7 +17,7 @@ const PROJ={
   [/reportage tower/i,ag('2028-12-30',50000)],[/district/i,ag('2029-06-30',50000)],[/vista 3/i,ag('2027-12-30',40000)],[/vista 1/i,ag('',0)],
   [/alba/i,D(DLD,'2027-12-30',40000)],[/rukan/i,D(DLD,'',0)],[/verdana 1/i,D(DLD,'2026-12-30',40000)],[/taormina 2/i,t2],[/wadi/i,wadi],[/sensi/i,sensi],[/baia/i,baia],[/brabus/i,brabus],[/fujairah tower a/i,ocA],[/oceana/i,ocB]]};
 // kind = which sheet the unit is in; in the management sheets the project is written beside the unit, or is the tab itself
-function company(u,kind){const g=u.g||(u.id.includes(' | ')?u.id.split(' | ')[0]:'')||u.sheet,r=(PROJ[kind]||[]).find(r=>r[0].test(kind==='mgmt'?g+' '+u.id:u.sheet));if(!r||kind==='mgmt'&&/^district-perla/i.test(g))return null;const c={...r[1]};if(/^MANAGEMENT/.test(c.name))c.name=g.toUpperCase();if(/without parking/i.test(u.note||''))c.park=0;return c}
+function company(u,kind){const g=u.g||(u.id.includes(' | ')?u.id.split(' | ')[0]:'')||u.sheet,r=(PROJ[kind]||[]).find(r=>r[0].test(kind==='mgmt'?g+' '+u.id:u.sheet));if(!r)return null;const nn=kind==='mgmt'&&/^district-perla/i.test(g);if(nn&&!(u.floor>=18||/^\d{1,2}$/.test(u.id)))return null;const c={...r[1]};if(/^MANAGEMENT/.test(c.name))c.name=nn?'THE DISTRICT':g.toUpperCase();if(/without parking/i.test(u.note||''))c.park=0;return c}
 // "UNIT TYPE" exists in the app's sheet for Hills only, by cluster; the app prints N/A for every other project
 const HT={S:' 02 06 07 08 09 10 21 29 38 ',B:' 12 16 17 19 20 22 23 24 25 26 27 28 31 32 33 34 35 36 37 '};
 const unitType=(u,c)=>{const m=c.name==='RHILLS'&&/^RH-(\d\d)-(\d+)/.exec(u.id);if(!m)return'N/A';if(/^RH-(22-19|27-14)$/.test(u.id))return'Single Row';const q=' '+m[1]+' ';return HT.S.includes(q)?'Single Row':HT.B.includes(q)?'Back To Back':'N/A'};
@@ -34,7 +34,7 @@ function choices(u,kind){const o=u.of,r=[],cash=d=>d===40?'40% discount Cash ':d
   if(o.investorOk!==false&&o.investor&&u.price)for(const i of o.investor)r.push({k:'cash',price:u.price,dp:100,disc:i.d,mon:0,m:String(i.m||''),name:cash(i.d)});}
  else if(u.price){
   for(const[d,c,m]of o.monthly)r.push({k:'mon',price:u.price,dp:d,disc:c,mon:m,name:`${d}% DP / ${c}% Disc / ${m}% Monthly`});
-  for(const[t,d,c]of o.handover){const y=/\+ 10%/.test(t);r.push({k:'ho',price:u.price,dp:d,disc:c,mon:0,year:y?10:0,name:`${d}% DP / ${c}% Disc / ${y?'10%@12m / 70% HO':'70% Handover'}`})}}
+  for(const[t,d,c]of o.handover){const y=/\+ 10%/.test(t);r.push({k:'ho',price:u.price,dp:d,disc:c,mon:0,year:y?10:0,name:`${d}% DP / ${c}% Disc / ${y?'10%@12m / 70% HO':100-d+'% Handover'}`})}}
  return r}
 
 const MEN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],my=d=>MEN[d.getMonth()]+'-'+String(d.getFullYear()%100).padStart(2,'0');
@@ -99,15 +99,15 @@ async function plan(x){
    if(bare)return c;const e=c.width/1000;o.beginPath();q.forEach(([a,b],n)=>o[n?'lineTo':'moveTo']((a-X)*k,(b-Y)*k));o.closePath();o.fillStyle='rgba(226,0,26,.28)';o.fill();o.lineJoin='round';o.strokeStyle='#e2001a';o.lineWidth=4*e;o.stroke();
    const cx=(m[1]-X)*k,cy=(m[2]-Y)*k,R=Math.max(0,...q.map(([a,b])=>Math.hypot((a-X)*k-cx,(b-Y)*k-cy)));if(R<16*e){o.beginPath();o.arc(cx,cy,20*e,0,7);o.lineWidth=5*e;o.stroke()}
    o.font=`bold ${24*e}px Arial,Helvetica,sans-serif`;const tw=o.measureText(un).width+16*e,th=34*e,gap=Math.max(R,22*e)+6*e,lx=Math.max(2,Math.min(c.width-tw-2,cx-tw/2)),ly=cy-gap-th>2?cy-gap-th:cy+gap;o.fillStyle='#e2001a';o.fillRect(lx,ly,tw,th);o.fillStyle='#fff';o.textBaseline='middle';o.fillText(un,lx+8*e,ly+th/2+e);return c};
-  const all=await cut(0,0,g.w,g.h,2200);let near=null;if(!g.floor){const h=Math.min(g.h,g.bh*14),w=Math.min(g.w,h*1.6);near=await cut(Math.max(0,Math.min(g.w-w,m[1]-w/2)),Math.max(0,Math.min(g.h-h,m[2]-h/2)),w,h,1800)}
-  let unit=null;if(g.floor&&g.crop!==false&&!layKey(x.u,x.sk)){const X=q.map(a=>a[0]),Y=q.map(a=>a[1]),a=Math.min(...X),b=Math.min(...Y),w=Math.max(...X)-a,h=Math.max(...Y)-b,e=Math.max(w,h)*.08;unit=await cut(Math.max(0,a-e),Math.max(0,b-e),w+2*e,h+2*e,1600,1)}
-  return{t:g.floor?'FLOOR PLAN':'MASTER PLAN',all,near,unit}}catch(e){window.planErr=String(e&&e.stack||e);return null}}
+  const all=await cut(0,0,g.w,g.h,2200);let near=null;if(g.site||g.nc){const X=q.map(a=>a[0]),Y=q.map(a=>a[1]),w=Math.min(g.w,Math.max(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y))*7),h=Math.min(g.h,w/1.6);if(w<g.w*.8)near=await cut(Math.max(0,Math.min(g.w-w,m[1]-w/2)),Math.max(0,Math.min(g.h-h,m[2]-h/2)),w,h,1800)}else if(!g.floor){const h=Math.min(g.h,g.bh*14),w=Math.min(g.w,h*1.6);near=await cut(Math.max(0,Math.min(g.w-w,m[1]-w/2)),Math.max(0,Math.min(g.h-h,m[2]-h/2)),w,h,1800)}
+  let unit=null;if(g.floor&&!g.site&&!g.nc&&g.crop!==false&&!layKey(x.u,x.sk)){const X=q.map(a=>a[0]),Y=q.map(a=>a[1]),a=Math.min(...X),b=Math.min(...Y),w=Math.max(...X)-a,h=Math.max(...Y)-b,e=Math.max(w,h)*.08;unit=await cut(Math.max(0,a-e),Math.max(0,b-e),w+2*e,h+2*e,1600,1)}
+  return{t:g.floor&&!g.site?'FLOOR PLAN':'MASTER PLAN',all,near,unit}}catch(e){window.planErr=String(e&&e.stack||e);return null}}
 
 // ---- the page, in millimetres, laid out as the app's create_sales_offer_pdf() does
 const CW=[[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584]];
 const clean=s=>String(s).replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/²/g,'2').replace(/\s+/g,' ').replace(/[^\x20-\x7e]/g,'?');
 const PT=72/25.4,wide=(t,b,z)=>[...t].reduce((a,c)=>a+(CW[b][c.charCodeAt(0)-32]||0),0)*z/1000/PT;
-function build(u,c,F,p,logo,lay,mp){
+function build(u,c,F,p,logo,lay,mp,px=[]){
  const P=[];let o,x,y,b=0,z=10,ink=[0,0,0],fill=[255,255,255];const page=()=>{P.push(o=[]);x=y=10};
  const cell=(w,h,t,bd,ln,al='L',bg)=>{if(y+h>277.0001){const k=x;page();x=k}if(!w)w=200-x;if(bg)o.push({r:[x,y,w,h],c:fill});if(bd)o.push({s:[x,y,w,h]});const e=(t[0]===' '?' ':'')+clean(t).trimStart(),q=/ $/.test(t)&&!/ $/.test(e)?e+' ':e,n=wide(q,b,z);if(q)o.push({t:q,x:al==='R'?x+w-1-n:al==='C'?x+(w-n)/2:x+1,y:y+.5*h+.3*z/PT,b,z,c:ink});if(ln){x=10;y+=h}else x+=w};
  page();o.push({i:logo,q:[10,8,35,35*logo.height/logo.width]});
@@ -122,6 +122,7 @@ function build(u,c,F,p,logo,lay,mp){
  if(lay){page();b=1;z=12;cell(0,10,'UNIT LAYOUT',0,1,'C');const k=Math.min(180/lay.width,255/lay.height),w=lay.width*k;o.push({i:lay,q:[(210-w)/2,y+5,w,lay.height*k]})}
 
  if(mp){page();b=1;z=12;cell(0,10,mp.t,0,1,'C');let top=y+3;const put=(i,hh)=>{const k=Math.min(190/i.width,hh/i.height),w=i.width*k,h=i.height*k;o.push({i,q:[(210-w)/2,top,w,h]});o.push({s:[(210-w)/2,top,w,h]});top+=h+5};put(mp.all,mp.near?150:255);if(mp.near)put(mp.near,287-top)}
+ if(px.length){page();b=1;z=12;cell(0,10,'PROJECT PICTURES',0,1,'C');b=0;z=9;cell(0,5,"Developer's renders, for illustration.",0,1,'C');let top=y+4;const hh=(283-top)/px.length-5;for(const i of px){const k=Math.min(190/i.width,hh/i.height),w=i.width*k,h=i.height*k;o.push({i,q:[(210-w)/2,top,w,h]});top+=h+5}}
  return P}
 // the same page list drawn on screen, and written as a PDF with real text
 function show(o){const k=5,c=document.createElement('canvas');c.width=210*k;c.height=297*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.direction='ltr';g.textAlign='left';
@@ -138,12 +139,12 @@ function pdf(P){const enc=new TextEncoder(),B=[],pos=[];let n=0;const put=b=>{b=
 
 // the form in the unit card
 function open(x,box){
- const f=L[x.lang],cash=x.kind==='cash',c=company(x.u,x.sk),C=choices(x.u,x.kind),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),l1=(x.lang==='ar'?'\u200e':'');let run=0,url=null,file=null,mpl=null,lpl=null;
+ const f=L[x.lang],cash=x.kind==='cash',c=company(x.u,x.sk),C=choices(x.u,x.kind),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),l1=(x.lang==='ar'?'\u200e':'');let run=0,url=null,file=null,mpl=null,lpl=null,ppl=null;
  box.innerHTML=`<div class="pub ofr"><h3>${cash?'Cash Offer':'Sales Offer'}</h3>${x.u.of.twice?`<p class="warn">${f.tw}</p>`:''}<label>${cash?f.pc:f.pl}<select data-i="pl">${C.map((p,i)=>`<option value="${i}">${l1}${E(p.name.trim())}${l1}${p.k==='net'?' '+l1+money(p.price)+' AED'+l1:p.m?f.mo(p.m):''}</option>`).join('')}</select></label><label>${cash?f.sc:f.sp}<select data-i="sp">${Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label>${c.park?`<label class="ck"><input type="checkbox" data-i="pk" ${C[0].k==='net'?'':'checked'}> ${f.pk} (${c.park.toLocaleString('en-US')} ${f.aed})</label>`:''}<p data-i="st" role="status">${f.wait}</p><div class="pv" data-i="pv"></div><div class="act"><button class="go" data-i="go" disabled>${f.send}</button><a class="btn" data-i="dl" hidden>${f.dl}</a><button data-i="bk">${f.back}</button></div></div>`;
  const $=i=>box.querySelector(`[data-i=${i}]`);
  const make=async()=>{const n=++run;file=null;$('go').disabled=true;$('dl').hidden=true;$('st').hidden=false;$('st').textContent=f.wait;
-  try{const p=C[$('pl').value],F=sums(c,p,!!($('pk')&&$('pk').checked),new Date(),+$('sp').value),[logo,ly,mp]=await Promise.all([img(LOGO),lpl||(lpl=layout(x.u,x.sk)),mpl||(mpl=plan(x))]);if(n!==run||!box.isConnected)return;
-   const P=build(x.u,c,F,p,logo,ly.i||mp&&mp.unit,mp),nm='Offer_'+x.u.id.replace(/^.* \| /,'').replace(/[^\w-]+/g,' ').trim()+'.pdf';file=new File([pdf(P)],nm,{type:'application/pdf'});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);
+  try{const p=C[$('pl').value],F=sums(c,p,!!($('pk')&&$('pk').checked),new Date(),+$('sp').value),[logo,ly,mp,px]=await Promise.all([img(LOGO),lpl||(lpl=layout(x.u,x.sk)),mpl||(mpl=plan(x)),ppl||(ppl=x.pics?x.pics().catch(()=>[]):[])]);if(n!==run||!box.isConnected)return;
+   const P=build(x.u,c,F,p,logo,ly.i||mp&&mp.unit,mp,px),nm='Offer_'+x.u.id.replace(/^.* \| /,'').replace(/[^\w-]+/g,' ').trim()+'.pdf';file=new File([pdf(P)],nm,{type:'application/pdf'});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);
    $('pv').replaceChildren(...P.map((o,i)=>{const m=new Image();m.src=show(o).toDataURL('image/png');m.alt=f.pv+(i+1);return m}));const has=ly.i||mp&&mp.unit;if(ly.bad)lpl=null;$('st').hidden=!!has;$('st').textContent=has?'':ly.bad?f.lb:f.ln;const sh=!!(navigator.canShare&&navigator.canShare({files:[file]}));$('go').hidden=!sh;$('go').disabled=false;const a=$('dl');a.hidden=false;a.href=url;a.download=nm;window.lastOffer=F}
   catch(e){if(n===run){$('st').textContent=f.bad;window.offerErr=String(e&&e.stack||e)}}};
  for(const i of['pl','pk','sp'])if($(i))$(i).onchange=make;
