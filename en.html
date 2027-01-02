@@ -808,6 +808,7 @@ ul.md{list-style:none;margin:4px 0 10px;padding:0}ul.md li{display:flex;gap:8px;
     const m = { nets: [] };
     row.forEach((c, i) => {
       const t = s(c).toLowerCase(); if (!t) return;
+      if (/full ?pay/.test(t) && !/price/.test(t)) { m.nets.push([i, s(c).replace(/^option \d+\s*/i, '')]); return; }
       if (/price/.test(t)) { if (/usd|sar|parking/.test(t)) return; if (/investor/.test(t)) m.nets.push([i, s(c)]); else if (m.price == null) m.price = i; return; }
       const k = isId(t) ? 'id' : /^project$/.test(t) ? 'project' : /sub.?.?.?type/.test(t) ? 'sub' : /^bedrooms$/.test(t) ? 'bed' : /^(unit )?type$|definition$/.test(t) && !/gis/.test(t) ? 'type'
         : t === 'view' ? 'view' : /^(unit )?location$/.test(t) ? 'loc' : t === 'floor' ? 'floor' : /internal/.test(t) ? 'int' : /external/.test(t) ? 'ext' : /total/.test(t) ? 'total' : /plot (size|area)/.test(t) ? 'plot' : '';
