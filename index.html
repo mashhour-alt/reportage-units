@@ -873,9 +873,10 @@ ul.md{list-style:none;margin:4px 0 10px;padding:0}ul.md li{display:flex;gap:8px;
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>// Sales policy, standard payment plans, 25 Nov 2026. Discounts apply to the original price.
+// Where neither the sheet nor the policy says otherwise, the company's standard plans apply (flyer sent 2 Jan 2027): N, H, and an investor discount of 40% paid within 3 to 6 months.
 // inv: [bedrooms or '*', discount %, months]; monthly: [down payment %, discount %, % per month]; handover: [text, down payment %, discount %]
 (function (root) {
-  const N = [[10, 5, 1], [20, 10, 1], [30, 15, 1]], Z = [[10, 0, 1], [20, 5, 1], [30, 10, 1]], H = [['20% + 10% خلال سنة، و70% عند الاستلام', 20, 2], ['30%، و70% عند الاستلام', 30, 5]], H0 = [['30%، و70% عند الاستلام', 30, 0]];
+  const N = [[10, 5, 1], [20, 10, 1], [30, 15, 1]], Z = [[10, 0, 1], [20, 5, 1], [30, 10, 1]], H = [['20% + 10% خلال سنة، و70% عند الاستلام', 20, 2], ['30%، و70% عند الاستلام', 30, 5], ['20%، و80% عند الاستلام', 20, 0]], H0 = [['30%، و70% عند الاستلام', 30, 0]];
   const HALF = [[20, 10, .5], [30, 15, .5]], DLD = '4% + 2,193', TH = '3 إلى 8', RES = '12 إلى 15', HI = '17 إلى 18';
   const inv3 = d => [['*', d, 3]], vRes = [['0', 25, 3], ['1', 35, 3], ['*', 40, 3]];
   const mk = (where, ho, inv, monthly, handover, book, park, reg, sc, retail) => ({ where, ho, inv, monthly, handover, book, park, reg, sc, retail });
@@ -937,10 +938,13 @@ ul.md{list-style:none;margin:4px 0 10px;padding:0}ul.md li{display:flex;gap:8px;
       const mon = [...t.matchAll(/(\d+)% DP \/ (\d+)% DISCOUNT \/ (\d+)% MONTHLY/ig)].map(m => [+m[1], +m[2], +m[3]]), rest = [...t.matchAll(/(\d+)(?:% DP)?\s*\/\s*(\d+)%?\s*HO with (\d+)% Discount/ig)].filter(m => +m[1] + +m[2] === 100).map(m => HO(+m[1], +m[3]));
       if (mon.length && out.normalOk) out.monthly = mon;
       else if (rest.length) { out.normalOk = true; out.handover = rest; }
-      else if (out.normalOk && /half dp\s*\/\s*half discount/i.test(t)) { out.handover = [HO(30, 2), Y(0), HO(20, 0)]; if (own) out.monthly = own.monthly; }
-      else if (out.normalOk && /maximum 10% discount/i.test(t) && /30\/70 5% discount/i.test(t)) out.handover = [HO(30, 5), Y(2)];
-      else if (out.normalOk && own && /normal payment plan/i.test(t)) { out.monthly = own.monthly; if (!/except/i.test(t)) out.handover = own.handover; out.chk = true; }
-      if (out.investorOk && !out.investor && !u.nets.length && own && /wadi/i.test(g)) { const r = own.inv.filter(r => r[0] === u.beds), q = r.length ? r : own.inv.filter(r => r[0] === '*'); out.investor = q.map(r => ({ d: r[1], m: String(r[2]) })); out.chk = true; }
+      else if (out.normalOk && /half dp\s*\/\s*half discount/i.test(t)) { out.handover = [HO(30, 2), Y(0), HO(20, 0)]; out.monthly = N; }
+      else if (out.normalOk && /maximum 10% discount/i.test(t) && /30\/70 5% discount/i.test(t)) { out.monthly = N.slice(0, 2); out.handover = [HO(30, 5), Y(2), HO(20, 0)]; }
+      else if (out.normalOk && own && /normal payment plan/i.test(t)) { out.monthly = own.monthly; if (!/except/i.test(t)) out.handover = own.handover; }
+      else if (out.normalOk && pol === P.alba) out.monthly = P.alba.monthly;
+      else if (out.normalOk && !retail && !/\d+\s*%|\d+\s*\/\s*\d+/.test(t)) { out.monthly = N; out.handover = H; }
+      if (out.investorOk && !out.investor && !u.nets.length && own && /wadi/i.test(g)) { const r = own.inv.filter(r => r[0] === u.beds), q = r.length ? r : own.inv.filter(r => r[0] === '*'); out.investor = q.map(r => ({ d: r[1], m: String(r[2]) })); }
+      if (out.investorOk && hasI && !out.investor && !u.nets.length && !retail && !/\d+\s*%/.test(t)) out.investor = [{ d: 40, m: '3-6' }];
     }
     if (twice) { out.investorOk = out.normalOk = null; }
     return out;
@@ -1148,7 +1152,7 @@ async function offers2(u){
   try{if(!window.Offer)await lib('offer.js?v=84862421')}catch{return}if(sel!==at||!b.isConnected)return;
   const ctx={u,sk:kd,lang:document.documentElement.lang==='en'?'en':'ar',p,file:FN(p),now:()=>p,geo,corners,pack,packOf:()=>fps[p].pack,alt,pics:()=>wReady.then(()=>World.pics(u,kd))};if(u.w){World.offers(u.k,u.id,b,$('ofr'),()=>Offer.plan({...ctx,alt:null}));return}const g0=geo();if(!g0||!g0.units.some(x=>x[0]===u.id))Offer.plan(ctx).then(m=>{if(!m||sel!==at||!b.isConnected)return;const c=m.near||m.all;c.className='spot';c.setAttribute('role','img');c.setAttribute('aria-label','مكان الوحدة في المخطط');$('ofr').after(c)}).catch(()=>{});
   const c=Offer.can(u,kd);b.hidden=!c.sales&&!c.cash;b.innerHTML=(c.sales?'<button data-o="sales">Sales Offer</button>':'')+(c.cash?'<button data-o="cash">Cash Offer</button>':'');
-  const o=u.of,mi=[];if(!c.sales)mi.push(o.twice?'':o.normalOk===false?'مفيش Sales Offer: الشيت محدد الوحدة دي للمستثمر بس.':'مفيش Sales Offer: خطة التقسيط مش مكتوبة للوحدة دي في الشيت ولا البوليسي.');if(!c.cash)mi.push(o.twice?'':o.investorOk===false?'مفيش Cash Offer: الشيت محدد الوحدة دي للبيع العادي بس.':'مفيش Cash Offer: خصم الكاش مش مكتوب للوحدة دي في الشيت ولا البوليسي.');if(o.chk)mi.push('الشيت كاتب طريقة البيع من غير نسبة، فالخطط هنا من بوليسي المشروع. أكدها من الشركة.');b.insertAdjacentHTML('afterend',mi.filter(Boolean).map(x=>`<p class="mn">${x}</p>`).join(''));
+  const o=u.of,mi=[];if(!c.sales)mi.push(o.twice?'':o.normalOk===false?'مفيش Sales Offer: الشيت محدد الوحدة دي للمستثمر بس.':'مفيش Sales Offer: خطة التقسيط مش مكتوبة للوحدة دي في الشيت ولا البوليسي.');if(!c.cash)mi.push(o.twice?'':o.investorOk===false?'مفيش Cash Offer: الشيت محدد الوحدة دي للبيع العادي بس.':'مفيش Cash Offer: خصم الكاش مش مكتوب للوحدة دي في الشيت ولا البوليسي.');b.insertAdjacentHTML('afterend',mi.filter(Boolean).map(x=>`<p class="mn">${x}</p>`).join(''));
   for(const e of b.children)e.onclick=()=>{for(const z of b.children)z.setAttribute('aria-pressed',z===e);try{Offer.open({...ctx,kind:e.dataset.o},$('ofr'))}catch(x){window.offerErr=String(x&&x.stack||x);$('ofr').innerHTML=bad}};
 }
 function close(){sel=null;$('card').hidden=true;$('find').hidden=false;if(pin){pin.remove();pin=null}if(!geo())mark()}
